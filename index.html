@@ -582,7 +582,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
 
 <!-- PILIHAN SETELAH MASUK DATA SISTEM SPK -->
 <div id="spkChoiceScreen">
-<button id="reloadBtn" type="button" onclick="appRefresh()" title="Muat ulang aplikasi (ambil versi terbaru tanpa menutup)" aria-label="Muat ulang aplikasi">↻</button>
+<button id="reloadBtn" type="button" style="display:none" onclick="appRefresh()" title="Muat ulang aplikasi (ambil versi terbaru tanpa menutup)" aria-label="Muat ulang aplikasi">↻</button>
   <div class="choice-wrap">
     <div class="choice-head"><h1>Pilih Menu</h1><p>Pilih yang ingin kamu kerjakan</p></div>
     <div class="choice-grid">
@@ -4073,7 +4073,7 @@ async function spkReload(){
     }
   }catch(e){ console.error(e); showToast('Gagal memindahkan SPK lama: '+e.message, true); }
 }
-function spkShowOnly(id){ ['loginScreen','spkChoiceScreen','spkScreen','vehScreen','app'].forEach(i=>{ const e=$id(i); if(e) e.style.display = (i===id) ? ((i==='app'||i==='spkScreen'||i==='vehScreen')?'block':'flex') : 'none'; }); window.scrollTo(0,0); }
+function spkShowOnly(id){ ['loginScreen','spkChoiceScreen','spkScreen','vehScreen','app'].forEach(i=>{ const e=$id(i); if(e) e.style.display = (i===id) ? ((i==='app'||i==='spkScreen'||i==='vehScreen')?'block':'flex') : 'none'; }); window.scrollTo(0,0); const rb=$id('reloadBtn'); if(rb) rb.style.display = id==='spkChoiceScreen' ? 'flex' : 'none'; }
 function openSpkGate(){ $id('spkGateErr').style.display='none'; $id('spkGateUser').value=''; $id('spkGatePass').value=''; $id('spkGateBg').classList.add('show'); setTimeout(()=>$id('spkGateUser').focus(),50); }
 function closeSpkGate(){ $id('spkGateBg').classList.remove('show'); }
 async function submitSpkGate(){
@@ -4151,17 +4151,19 @@ const vdCur = n => { const p=vdParts(n); return p.length ? p[p.length-1] : ''; }
 const vdKey = n => { const c=vdCur(n); return c ? vehKey(c) : ''; };
 function vdHist(r,n){ const p=vdParts(n); if(p.length<2) return; r.hist = r.hist||[]; p.slice(0,-1).forEach(x=>{ if(!r.hist.some(h=>vehKey(h)===vehKey(x))) r.hist.push(x); }); }
 function vdBuild(){
+  const alias = new Map(); vehList('baru').forEach(x=>{ const d=x.data||{}; if(d.nopollama){ const o=vdKey(d.nopollama), n=vdKey(d.nopol); if(o&&n&&o!==n) alias.set(o,n); } });
+  const K = n=>{ const k=vdKey(n); return alias.get(k)||k; };
   const rows = new Map();
-  const slot = d=>{ const k = vdKey(d.nopol); if(!k) return null; /* tanpa nopol tidak masuk dashboard */ if(!rows.has(k)) rows.set(k,{}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
+  const slot = d=>{ const k = K(d.nopol); if(!k) return null; /* tanpa nopol tidak masuk dashboard */ if(!rows.has(k)) rows.set(k,{}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
   const fill = (r,o)=>{ Object.keys(o).forEach(f=>{ if(o[f] && !r[f]) r[f]=o[f]; }); };
   vehList('baru').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r && d.nopollama) vdHist(r, d.nopollama+' - '+d.nopol); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,tgl:d.tgl,stnk:d.stnk,pajak:d.pajak,kir:d.kir}); });
-  const latestOf = (kind,f)=>{ const m=new Map(); vehList(kind).forEach(x=>{ const d=x.data||{}, k=vdKey(d.nopol); if(!k) return; const b=m.get(k); if(!b || String(d[f]||'')>=String(b[f]||'')) m.set(k,d); }); return m; };
+  const latestOf = (kind,f)=>{ const m=new Map(); vehList(kind).forEach(x=>{ const d=x.data||{}, k=K(d.nopol); if(!k) return; const b=m.get(k); if(!b || String(d[f]||'')>=String(b[f]||'')) m.set(k,d); }); return m; };
   const getR = (k,d)=>{ if(!rows.has(k)) rows.set(k,{nopol:vdCur(d.nopol)}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
   latestOf('stnk','pajak').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin}); if(d.pajak) r.pajak=d.pajak; if(d.company) r.pt=r.pt||d.company; });
   latestOf('kir','kir').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk}); if(d.kir) r.kir=d.kir; });
   vehList('polis').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,stnk:d.stnk,asuransi:d.asuransi,nopolis:d.nopolis,akhir:d.akhir,pt:d.customer}); });
   const best = new Map();
-  vehList('lokasi').forEach(x=>{ const d=x.data||{}, k=vdKey(d.nopol); if(!k) return; const b=best.get(k); if(!b || String(d.tgl||'')>=String(b.tgl||'')) best.set(k,d); });
+  vehList('lokasi').forEach(x=>{ const d=x.data||{}, k=K(d.nopol); if(!k) return; const b=best.get(k); if(!b || String(d.tgl||'')>=String(b.tgl||'')) best.set(k,d); });
   best.forEach((d,k)=>{ const r = rows.get(k) || (rows.set(k,{nopol:vdCur(d.nopol)}), rows.get(k)); r.lokasi=d.tujuan||''; r.nobast=d.nobast||''; r.status=d.status||''; r.tglpindah=d.tgl||''; if(d.pt) r.pt=d.pt; });
   return [...rows.values()].map(r=>{ if(Array.isArray(r.hist)) r.hist=r.hist.join(', '); return r; }).sort((a,b)=>String(b.tgl||'').localeCompare(String(a.tgl||'')) || String(a.nopol||'').localeCompare(String(b.nopol||'')));
 }
@@ -4369,6 +4371,7 @@ async function vehImport(evt){
     const seen = new Set(vehList().map(x=>REPL ? vehNorm((x.data||{}).nopol) : rk(x.data||{})));
     const byNopol = new Map(); if(REPL) vehList().forEach(x=>{ const k=vehNorm((x.data||{}).nopol); if(k && !byNopol.has(k)) byNopol.set(k,x); });
     const out = [], pend = new Map(), upd = new Map(); let dup = 0, same = 0;
+    const baruBy = new Map(); if(VEH_TAB==='baru') vehList().forEach(x=>{ const k=vehKey((x.data||{}).nopol); if(k && !baruBy.has(k)) baruBy.set(k,x); });
     aoa.slice(start).forEach(r=>{
       const d = {}; T.cols.forEach((c,i)=>{ if(c[2]==='skip') return; const v = idx[i]>=0 ? r[idx[i]] : ''; d[c[0]] = c[2]==='date' ? vehDate(v) : String(v==null?'':v).replace(/\s+/g,' ').trim(); });
       if(!d.nopol && !(VEH_TAB==='baru' && d.noka)) return;
@@ -4378,6 +4381,13 @@ async function vehImport(evt){
         else if(pend.has(k)){ const e = pend.get(k); e.data = vehMerge(e.data,d); }
         else { const e = {kind:VEH_TAB, data:d}; pend.set(k,e); out.push(e); }
         return;
+      }
+      if(VEH_TAB==='baru' && d.nopollama && d.nopol){
+        const ok = vehKey(d.nopollama), nk = vehKey(d.nopol), old = baruBy.get(ok);
+        if(ok && ok!==nk && old && !baruBy.has(nk)){ /* unit lama diganti nopolnya: perbarui data yang sudah ada, nopol lama jadi riwayat */
+          const m = {...(upd.has(old.id) ? upd.get(old.id).data : old.data)}; Object.keys(d).forEach(k=>{ if(d[k]) m[k]=d[k]; });
+          upd.set(old.id,{item:old,data:m}); baruBy.set(nk,old); return;
+        }
       }
       const key = rk(d);
       if(seen.has(key)){ dup++; return; } seen.add(key);
@@ -4390,7 +4400,7 @@ async function vehImport(evt){
     if(changes.length){ showToast(`Memperbarui ${changes.length.toLocaleString('id-ID')} polis...`); n = await vehApplyUpdates(changes); }
     for(let i=0;i<out.length;i+=200){ const r = await sbInsert('vehicle_items', out.slice(i,i+200)); VEH_ITEMS = [...r, ...VEH_ITEMS]; }
     renderVeh();
-    showToast(REPL ? `Import selesai: ${out.length} polis baru, ${n} polis ditimpa (perpanjangan)${same?`, ${same} tidak berubah`:''}.` : `Import selesai: ${out.length} data masuk${dup?`, ${dup} duplikat dilewati`:''}.`);
+    showToast(REPL ? `Import selesai: ${out.length} polis baru, ${n} polis ditimpa (perpanjangan)${same?`, ${same} tidak berubah`:''}.` : `Import selesai: ${out.length} data masuk${n?`, ${n} data diperbarui karena ganti nopol`:''}${dup?`, ${dup} duplikat dilewati`:''}.`);
   }catch(e){ showToast(/check constraint|vehicle_items_kind/i.test(String(e.message||e)) ? 'Ruangan ini belum aktif di database. Jalankan dashboard-vehicle-lokasi.sql di Supabase.' : 'Import gagal: '+String(e.message||e).slice(0,140), true); }
 }
 function backToSpkChoice(){ spkShowOnly('spkChoiceScreen'); }
