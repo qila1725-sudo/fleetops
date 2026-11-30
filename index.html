@@ -269,6 +269,7 @@
   .veh-mi{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font:inherit;color:inherit;}
   .veh-mi:hover{background:#eef3ff;} .veh-mi b{display:block;font-size:13px;} .veh-mi small{display:block;color:#778;font-size:11.5px;margin-top:2px;}
   #vdHead th,#vehRoomView .spk-tbl thead th{background:#1d4ed8 !important;color:#fff !important;border-color:#1e40af !important;}
+  #vehHead tr:nth-child(2) th{top:34px !important;}
   #vehRoomView .spk-tbl{border-collapse:collapse;} #vehRoomView .spk-tbl th,#vehRoomView .spk-tbl td{border:1px solid #cfd6e4;padding:7px 10px;} #vehRoomView .spk-tbl th{background:#e9eef7;position:sticky;top:0;z-index:2;} #vehRoomView .spk-tbl td{white-space:nowrap;} #vehBody tr:nth-child(even) td{background:#f8fafd;} #vehBody tr:hover td{background:#eaf1ff;}
   #vdTbl{border-collapse:collapse;} #vdTbl th,#vdTbl td{border:1px solid #cfd6e4;padding:7px 10px;} #vdHead th{position:sticky;top:0;z-index:2;background:#e9eef7;} #vdTbl td{white-space:nowrap;} #vdBody tr:nth-child(even) td{background:#f8fafd;} #vdBody tr:hover td{background:#eaf1ff;}
   .vd-exp{color:#c62828;font-weight:700;} .vd-soon{color:#b26a00;font-weight:700;}
@@ -4089,7 +4090,7 @@ function leaveSpk(){ UNLOCKED.clear(); ACCESS_TOKEN=null; REFRESH_TOKEN=null; wi
 /* ================= DASHBOARD VEHICLE MOBIL ================= */
 const VEH_TABS = {
   baru:    { label:'Mobil Baru', owner:'', icon:'🆕', monthField:'tgl', monthLabel:'Tanggal Masuk', alias:{nopol:['nopolisi','nopol','nopolbaru']}, tplCols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopollama','Nopol Lama'],['nopol','Nopol Terbaru'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']], cols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopol','No Polisi'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']] },
-  stnk:    { label:'STNK', owner:'', icon:'📄', monthField:'pajak', monthLabel:'Tgl Pajak', head2:{ top:['No','Nopol','Type','Warna','Tahun','Rangka','Mesin','Tgl Pajak','Plate','NOTE','','',''], sub:['','','','','','','','','','Company','Area','User/pic','No HP/Telp'], merge:[[0,0,1,0],[1,0,1,1],[2,0,1,2],[3,0,1,3],[4,0,1,4],[5,0,1,5],[6,0,1,6],[7,0,1,7],[8,0,1,8],[9,0,9,12]] }, cols:[['_no','No','skip'],['nopol','Nopol'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','Rangka'],['nosin','Mesin'],['pajak','Tgl Pajak','date'],['plate','Plate'],['company','Company'],['area','Area'],['pic','User/pic'],['hp','No HP/Telp']], keyFn:d=>[d.nopol,d.pajak].map(x=>vehNorm(x)).join('|') },
+  stnk:    { label:'STNK', owner:'', icon:'📄', monthField:'pajak', monthLabel:'Tgl Pajak', head2:{ top:['No','Nopol','Type','Warna','Tahun','Rangka','Mesin','Tgl Pajak','Plate','NOTE','','',''], sub:['','','','','','','','','','Company','Area','User/pic','No HP/Telp'], merge:[[0,0,1,0],[0,1,1,1],[0,2,1,2],[0,3,1,3],[0,4,1,4],[0,5,1,5],[0,6,1,6],[0,7,1,7],[0,8,1,8],[0,9,0,12]] }, cols:[['_no','No','skip'],['nopol','Nopol'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','Rangka'],['nosin','Mesin'],['pajak','Tgl Pajak','date'],['plate','Plate'],['company','Company'],['area','Area'],['pic','User/pic'],['hp','No HP/Telp']], keyFn:d=>[d.nopol,d.pajak].map(x=>vehNorm(x)).join('|') },
   kir:     { label:'KIR', owner:'', icon:'📋', monthField:'kir', monthLabel:'Masa Berlaku KIR', cols:[['_no','No','skip'],['nopol','No Polisi'],['merk','Type'],['nokir','No KIR'],['kir','Masa Berlaku KIR','date'],['ket','Keterangan']] },
   lokasi:  { label:'BAST', owner:'', icon:'🚚', cols:[['_no','No','skip'],['tgl','Tanggal','date'],['nopol','No Polisi'],['status','Status (Customer / Standby / Terjual)'],['pt','PT / Customer'],['asal','Lokasi Asal'],['tujuan','Lokasi Tujuan'],['nobast','No BAST'],['tglbast','Tgl BAST','date'],['pic','PIC Penerima'],['ket','Keterangan']], keyFn:d=>[d.nopol,d.tgl,d.tujuan,d.nobast].map(x=>vehNorm(x)).join('|') },
   polis:   { label:'Polis Asuransi', owner:'', icon:'🛡️', cols:[['_no','No','skip'],['nopol','License No'],['merk','Description'],['warna','Color'],['tahun','Year'],['noka','Chassis'],['nosin','Engine'],['stnk','STNK','date'],['asuransi','Insurance'],['nopolis','Police no'],['mulai','Beginning','date'],['akhir','Ending','date']] }
@@ -4229,7 +4230,13 @@ function renderVeh(){
   const RT = VEH_ROOMDEF[VEH_ROOM].tabs;
   $id('vehTabs').style.display = RT.length>1 ? '' : 'none';
   $id('vehTabs').innerHTML = RT.map(k=>`<button class="${k===VEH_TAB?'on':''}" onclick="vehSetTab('${k}')">${VEH_TABS[k].label}${VEH_KLOAD[k]?' ('+vehKpi(k).toLocaleString('id-ID')+')':''}</button>`).join('');
-  $id('vehHead').innerHTML = '<tr><th style="width:32px"><input type="checkbox" id="vehChkAll" onchange="vehSelAll(this.checked)" title="Pilih semua hasil"></th>'+T.cols.map(c=>`<th>${c[1].toUpperCase()}</th>`).join('')+'<th>AKSI</th></tr>';
+  const CHK = '<input type="checkbox" id="vehChkAll" onchange="vehSelAll(this.checked)" title="Pilih semua hasil">';
+  if(T.head2){
+    const g = T.head2.merge[T.head2.merge.length-1], cols = T.cols.filter(c=>c[2]!=='skip'), gFrom = g[1]-1, gTo = g[3]-1; /* kolom No tidak punya sel data, indeks bergeser 1 */
+    const top = cols.map((c,i)=> (i>=gFrom && i<=gTo) ? (i===gFrom ? `<th colspan="${gTo-gFrom+1}" style="text-align:center;">${escH(String(T.head2.top[g[1]]).trim())}</th>` : '') : (c[0]==='_no' ? '' : `<th rowspan="2">${c[1].toUpperCase()}</th>`)).join('');
+    const sub = cols.map((c,i)=> (i>=gFrom && i<=gTo) ? `<th>${c[1].toUpperCase()}</th>` : '').join('');
+    $id('vehHead').innerHTML = `<tr><th rowspan="2" style="width:32px">${CHK}</th><th rowspan="2">NO</th>${top}<th rowspan="2">AKSI</th></tr><tr>${sub}</tr>`;
+  } else $id('vehHead').innerHTML = '<tr><th style="width:32px">'+CHK+'</th>'+T.cols.map(c=>`<th>${c[1].toUpperCase()}</th>`).join('')+'<th>AKSI</th></tr>';
   const q = vehNorm($id('vehSearch').value);
   const rows = vehFiltered().filter(x=>{ if(!q) return true; if(x._s===undefined) x._s = vehNorm(Object.values(x.data||{}).join(' ')); return x._s.includes(q); });
   VEH_VIEW = rows.map(x=>x.id);
