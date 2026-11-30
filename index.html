@@ -654,6 +654,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
   </div>
 </div>
 
+<div class="modal-bg" id="vdDetailBg" onclick="if(event.target===this)this.classList.remove('show')"><div class="modal" style="max-width:520px;max-height:90vh;overflow:auto;"><div id="vdDetailBody"></div><div style="text-align:right;margin-top:14px;"><button class="btn-outline" onclick="$id('vdDetailBg').classList.remove('show')">Tutup</button></div></div></div>
 <div class="modal-bg" id="vehFormBg"><div class="modal" style="max-width:640px;">
   <h3 id="vehFormTitle">Tambah Data</h3><p class="sub">Isi data unit di bawah ini.</p>
   <div class="form-grid" id="vehFormGrid"></div>
@@ -4113,7 +4114,7 @@ async function vehEnsure(k){
   VEH_BUSY = false; renderVeh();
 }
 /* --- tampilan utama (gabungan, hanya lihat) & ruangan --- */
-let VD_ROWS = [], VD_PAGE = 0, _vdT = null;
+let VD_ROWS = [], VD_PAGE = 0, _vdT = null, VD_SHOWN = [];
 const VEH_ROOMS = ['baru','stnk','kir','lokasi','polis'];
 const VEH_ROOMDEF = { legal:{label:'Legal', icon:'⚖️', tabs:['baru','stnk','kir']}, bast:{label:'BAST', icon:'🚚', tabs:['lokasi']}, polis:{label:'Polis Asuransi', icon:'🛡️', tabs:['polis']} };
 let VEH_ROOM = 'legal';
@@ -4162,19 +4163,32 @@ function vdBuild(){
   best.forEach((d,k)=>{ const r = rows.get(k) || (rows.set(k,{nopol:vdCur(d.nopol)}), rows.get(k)); r.lokasi=d.tujuan||''; r.nobast=d.nobast||''; r.status=d.status||''; r.tglpindah=d.tgl||''; if(d.pt) r.pt=d.pt; });
   return [...rows.values()].map(r=>{ if(Array.isArray(r.hist)) r.hist=r.hist.join(', '); return r; }).sort((a,b)=>String(b.tgl||'').localeCompare(String(a.tgl||'')) || String(a.nopol||'').localeCompare(String(b.nopol||'')));
 }
-const VD_COLS = [['No Polisi','nopol'],['Riwayat Plate','hist'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','exp'],['Pajak','pajak','date'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
+const VD_COLS = [['No Polisi','nopol'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','exp'],['Pajak','pajak','date'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
+function vdDetail(i){
+  const r = VD_SHOWN[i]; if(!r) return;
+  const fmt = (v,t)=>{ if(t==='date' && v && String(v)<'2000') v=''; return vehFmt(v,t); };
+  const rows = [['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','date'],['Pajak','pajak','date'],['KIR','kir','date'],['PT / Customer','pt'],['Status','status'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','date']];
+  const olds = r.hist ? String(r.hist).split(', ') : [];
+  const riwayat = olds.length
+    ? `<div style="background:#fff7e6;border:1px solid #f1d39a;border-radius:12px;padding:12px 14px;margin:12px 0;"><div style="font-weight:700;color:#8a5a00;margin-bottom:6px;">⟲ Riwayat Plat</div>${olds.map(o=>`<div>${escH(o)} <span style="color:#778;">→</span></div>`).join('')}<div><b>${escH(r.nopol)}</b> <span style="color:#1a7f37;font-weight:700;">(plat sekarang)</span></div></div>`
+    : `<div style="color:#778;margin:10px 0;font-size:13px;">Tidak ada pergantian plat.</div>`;
+  $id('vdDetailBody').innerHTML = `<h3 style="margin:0 0 4px;">${escH(r.nopol||'-')}</h3>${riwayat}<table style="width:100%;border-collapse:collapse;font-size:13px;">${rows.map(x=>`<tr><td style="padding:6px 8px;border:1px solid #dde3ee;background:#f3f6fb;width:42%;font-weight:600;">${x[0]}</td><td style="padding:6px 8px;border:1px solid #dde3ee;">${fmt(r[x[1]],x[2])}</td></tr>`).join('')}</table>`;
+  $id('vdDetailBg').classList.add('show');
+}
 function vdSearchDeb(){ clearTimeout(_vdT); VD_PAGE=0; _vdT=setTimeout(()=>vdRender(), 250); }
 function vdRender(rebuild){
   if(rebuild) VD_ROWS = vdBuild();
   $id('vdHead').innerHTML = '<tr><th>NO</th>'+VD_COLS.map(c=>`<th>${c[0].toUpperCase()}</th>`).join('')+'</tr>';
   const q = vehNorm($id('vdSearch').value);
-  const rows = VD_ROWS.filter(r=>{ if(!q) return true; if(r._s===undefined) r._s = vehNorm(VD_COLS.map(c=>r[c[1]]||'').join(' ')); return r._s.includes(q); });
+  const rows = VD_ROWS.filter(r=>{ if(!q) return true; if(r._s===undefined) r._s = vehNorm(VD_COLS.map(c=>r[c[1]]||'').join(' ')+' '+(r.hist||'')); return r._s.includes(q); });
   const size = Number($id('vdPageSize').value)||0, pages = size ? Math.max(1,Math.ceil(rows.length/size)) : 1;
   if(VD_PAGE>=pages) VD_PAGE=pages-1; if(VD_PAGE<0) VD_PAGE=0;
   const from = size ? VD_PAGE*size : 0, shown = size ? rows.slice(from,from+size) : rows;
   const today = new Date().toISOString().slice(0,10), soon = new Date(Date.now()+30*864e5).toISOString().slice(0,10);
   const cell = (r,c)=>{ let v=r[c[1]]; if((c[2]==='date'||c[2]==='exp') && v && String(v) < '2000') v=''; if(c[2]==='exp'){ if(!v) return '-'; const cls = v<today ? 'vd-exp' : (v<=soon ? 'vd-soon' : ''); return `<span class="${cls}">${vehFmt(v,'date')}</span>`; } return vehFmt(v,c[2]); };
-  $id('vdBody').innerHTML = shown.map((r,i)=>`<tr><td>${from+i+1}</td>${VD_COLS.map(c=>`<td>${cell(r,c)}</td>`).join('')}</tr>`).join('');
+  VD_SHOWN = shown;
+  const cell2 = (r,c,i)=> c[1]==='nopol' ? `<a href="javascript:void(0)" onclick="vdDetail(${i})" style="color:#1d4ed8;font-weight:700;text-decoration:none;" title="Klik untuk lihat detail & riwayat plat">${escH(r.nopol||'-')}${r.hist?' <span title="Pernah ganti plat" style="color:#b26a00;">⟲</span>':''}</a>` : cell(r,c);
+  $id('vdBody').innerHTML = shown.map((r,i)=>`<tr><td>${from+i+1}</td>${VD_COLS.map(c=>`<td>${cell2(r,c,i)}</td>`).join('')}</tr>`).join('');
   const loading = !VEH_ROOMS.every(k=>VEH_KLOAD[k]);
   $id('vdEmpty').style.display = rows.length ? 'none' : '';
   $id('vdEmpty').innerHTML = loading ? '⏳ Memuat data...' : (VEH_READY ? 'Belum ada data. Isi lewat menu ⋮ di kanan atas.' : '<b style="color:var(--bad)">Tabel database belum dibuat.</b> Jalankan dashboard-vehicle.sql di Supabase.');
