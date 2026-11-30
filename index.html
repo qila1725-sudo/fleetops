@@ -4858,5 +4858,15 @@ function hideSplash(){
   setTimeout(hideSplash, 900);
 })();
 </script>
+<button id="reloadBtn" type="button" onclick="appRefresh()" title="Muat ulang aplikasi (ambil versi terbaru tanpa menutup)" aria-label="Muat ulang aplikasi">↻</button>
+<style>#reloadBtn{position:fixed;top:4px;left:4px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(100,116,139,.5);background:rgba(255,255,255,.92);color:#1d4ed8;font-size:17px;line-height:1;font-weight:700;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}#reloadBtn:hover{background:#1d4ed8;color:#fff}#reloadBtn.spin{animation:rlspin .8s linear infinite}@keyframes rlspin{to{transform:rotate(360deg)}}@media print{#reloadBtn{display:none}}</style>
+<script>
+async function appRefresh(){
+  const b=document.getElementById('reloadBtn'); if(b) b.classList.add('spin');
+  try{ if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); } }catch(e){}
+  try{ if(window.caches){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); } }catch(e){}
+  location.reload();
+}
+</script>
 </body>
 </html>
