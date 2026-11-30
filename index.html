@@ -4089,7 +4089,7 @@ function leaveSpk(){ UNLOCKED.clear(); ACCESS_TOKEN=null; REFRESH_TOKEN=null; wi
 /* ================= DASHBOARD VEHICLE MOBIL ================= */
 const VEH_TABS = {
   baru:    { label:'Mobil Baru', owner:'', icon:'🆕', monthField:'tgl', monthLabel:'Tanggal Masuk', alias:{nopol:['nopolisi','nopol','nopolbaru']}, tplCols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopollama','Nopol Lama'],['nopol','Nopol Terbaru'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']], cols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopol','No Polisi'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']] },
-  stnk:    { label:'STNK', owner:'', icon:'📄', monthField:'pajak', monthLabel:'Tgl Pajak', cols:[['_no','No','skip'],['nopol','Nopol'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','Rangka'],['nosin','Mesin'],['pajak','Tgl Pajak','date'],['plate','Plate'],['company','Company'],['area','Area'],['pic','User/pic'],['hp','No HP/Telp']], keyFn:d=>[d.nopol,d.pajak].map(x=>vehNorm(x)).join('|') },
+  stnk:    { label:'STNK', owner:'', icon:'📄', monthField:'pajak', monthLabel:'Tgl Pajak', head2:{ top:['No','Nopol','Type','Warna','Tahun','Rangka','Mesin','Tgl Pajak','Plate','NOTE','','',''], sub:['','','','','','','','','','Company','Area','User/pic','No HP/Telp'], merge:[[0,0,1,0],[1,0,1,1],[2,0,1,2],[3,0,1,3],[4,0,1,4],[5,0,1,5],[6,0,1,6],[7,0,1,7],[8,0,1,8],[9,0,9,12]] }, cols:[['_no','No','skip'],['nopol','Nopol'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','Rangka'],['nosin','Mesin'],['pajak','Tgl Pajak','date'],['plate','Plate'],['company','Company'],['area','Area'],['pic','User/pic'],['hp','No HP/Telp']], keyFn:d=>[d.nopol,d.pajak].map(x=>vehNorm(x)).join('|') },
   kir:     { label:'KIR', owner:'', icon:'📋', monthField:'kir', monthLabel:'Masa Berlaku KIR', cols:[['_no','No','skip'],['nopol','No Polisi'],['merk','Type'],['nokir','No KIR'],['kir','Masa Berlaku KIR','date'],['ket','Keterangan']] },
   lokasi:  { label:'BAST', owner:'', icon:'🚚', cols:[['_no','No','skip'],['tgl','Tanggal','date'],['nopol','No Polisi'],['status','Status (Customer / Standby / Terjual)'],['pt','PT / Customer'],['asal','Lokasi Asal'],['tujuan','Lokasi Tujuan'],['nobast','No BAST'],['tglbast','Tgl BAST','date'],['pic','PIC Penerima'],['ket','Keterangan']], keyFn:d=>[d.nopol,d.tgl,d.tujuan,d.nobast].map(x=>vehNorm(x)).join('|') },
   polis:   { label:'Polis Asuransi', owner:'', icon:'🛡️', cols:[['_no','No','skip'],['nopol','License No'],['merk','Description'],['warna','Color'],['tahun','Year'],['noka','Chassis'],['nosin','Engine'],['stnk','STNK','date'],['asuransi','Insurance'],['nopolis','Police no'],['mulai','Beginning','date'],['akhir','Ending','date']] }
@@ -4160,7 +4160,7 @@ function vdBuild(){
   vehList('baru').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r && d.nopollama) vdHist(r, d.nopollama+' - '+d.nopol); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,tgl:d.tgl,stnk:d.stnk,pajak:d.pajak,kir:d.kir}); });
   const latestOf = (kind,f)=>{ const m=new Map(); vehList(kind).forEach(x=>{ const d=x.data||{}, k=K(d.nopol); if(!k) return; const b=m.get(k); if(!b || String(d[f]||'')>=String(b[f]||'')) m.set(k,d); }); return m; };
   const getR = (k,d)=>{ if(!rows.has(k)) rows.set(k,{nopol:vdCur(d.nopol)}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
-  latestOf('stnk','pajak').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin}); if(d.pajak) r.pajak=d.pajak; if(d.company) r.pt=r.pt||d.company; });
+  latestOf('stnk','pajak').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin}); if(d.pajak) r.pajak=d.pajak; if(d.company) r.pt=r.pt||d.company; r.plate=d.plate||''; r.area=d.area||''; r.pic=d.pic||''; r.hp=d.hp||''; });
   latestOf('kir','kir').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk}); if(d.kir) r.kir=d.kir; });
   vehList('polis').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,stnk:d.stnk,asuransi:d.asuransi,nopolis:d.nopolis,akhir:d.akhir,pt:d.customer}); });
   const best = new Map();
@@ -4168,11 +4168,11 @@ function vdBuild(){
   best.forEach((d,k)=>{ const r = rows.get(k) || (rows.set(k,{nopol:vdCur(d.nopol)}), rows.get(k)); r.lokasi=d.tujuan||''; r.nobast=d.nobast||''; r.status=d.status||''; r.tglpindah=d.tgl||''; if(d.pt) r.pt=d.pt; });
   return [...rows.values()].map(r=>{ if(Array.isArray(r.hist)) r.hist=r.hist.join(', '); return r; }).sort((a,b)=>String(b.tgl||'').localeCompare(String(a.tgl||'')) || String(a.nopol||'').localeCompare(String(b.nopol||'')));
 }
-const VD_COLS = [['No Polisi','nopol'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','exp'],['Pajak','pajak','date'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
+const VD_COLS = [['No Polisi','nopol'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','exp'],['Tgl Pajak','pajak','date'],['Plate','plate'],['Area','area'],['User / PIC','pic'],['No HP / Telp','hp'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
 function vdDetail(i){
   const r = VD_SHOWN[i]; if(!r) return;
   const fmt = (v,t)=>{ if(t==='date' && v && String(v)<'2000') v=''; return vehFmt(v,t); };
-  const rows = [['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','date'],['Pajak','pajak','date'],['KIR','kir','date'],['PT / Customer','pt'],['Status','status'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','date']];
+  const rows = [['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','date'],['Tgl Pajak','pajak','date'],['Plate','plate'],['Area','area'],['User / PIC','pic'],['No HP / Telp','hp'],['KIR','kir','date'],['PT / Customer','pt'],['Status','status'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','date']];
   const olds = r.hist ? String(r.hist).split(', ') : [];
   const riwayat = olds.length
     ? `<div style="background:#fff7e6;border:1px solid #f1d39a;border-radius:12px;padding:12px 14px;margin:12px 0;"><div style="font-weight:700;color:#8a5a00;margin-bottom:6px;">⟲ Riwayat Plat</div>${olds.map(o=>`<div>${escH(o)} <span style="color:#778;">→</span></div>`).join('')}<div><b>${escH(r.nopol)}</b> <span style="color:#1a7f37;font-weight:700;">(plat sekarang)</span></div></div>`
@@ -4333,15 +4333,22 @@ async function vehDelete(id){
   catch(e){ showToast('Gagal menghapus: '+String(e.message).slice(0,140), true); }
 }
 function vehXlsxOk(){ if(typeof XLSX==='undefined'){ showToast('Library Excel belum termuat, cek koneksi internet.', true); return false; } return true; }
+function vehSheet(T, body){
+  const C = vehCols(T), h = T.head2;
+  const aoa = h ? [h.top, h.sub, ...body] : [C.map(c=>c[1]), ...body];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  if(h) ws['!merges'] = h.merge.map(m=>({s:{r:m[0],c:m[1]},e:{r:m[2],c:m[3]}}));
+  return ws;
+}
 function vehTemplate(){
   if(!vehXlsxOk()) return; const T = VEH_TABS[VEH_TAB];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([vehCols(T).map(c=>c[1])]), T.label.slice(0,31));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, vehSheet(T, []), T.label.slice(0,31));
   XLSX.writeFile(wb, 'template-'+VEH_TAB+'.xlsx');
 }
 function vehExport(){
   if(!vehXlsxOk()) return; const T = VEH_TABS[VEH_TAB], list = vehFiltered();
-  const C = vehCols(T), aoa = [C.map(c=>c[1])]; list.forEach((x,i)=>aoa.push(C.map(c=>c[2]==='skip'?i+1:((x.data||{})[c[0]]||''))));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), T.label.slice(0,31));
+  const C = vehCols(T), body = list.map((x,i)=>C.map(c=>c[2]==='skip'?i+1:((x.data||{})[c[0]]||'')));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, vehSheet(T, body), T.label.slice(0,31));
   XLSX.writeFile(wb, 'vehicle-'+VEH_TAB+'.xlsx');
 }
 function vehDate(v){
