@@ -582,6 +582,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
 
 <!-- PILIHAN SETELAH MASUK DATA SISTEM SPK -->
 <div id="spkChoiceScreen">
+<button id="reloadBtn" type="button" onclick="appRefresh()" title="Muat ulang aplikasi (ambil versi terbaru tanpa menutup)" aria-label="Muat ulang aplikasi">↻</button>
   <div class="choice-wrap">
     <div class="choice-head"><h1>Pilih Menu</h1><p>Pilih yang ingin kamu kerjakan</p></div>
     <div class="choice-grid">
@@ -4087,13 +4088,14 @@ function leaveSpk(){ UNLOCKED.clear(); ACCESS_TOKEN=null; REFRESH_TOKEN=null; wi
 
 /* ================= DASHBOARD VEHICLE MOBIL ================= */
 const VEH_TABS = {
-  baru:    { label:'Mobil Baru', owner:'', icon:'🆕', monthField:'tgl', monthLabel:'Tanggal Masuk', cols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopol','No Polisi'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']] },
+  baru:    { label:'Mobil Baru', owner:'', icon:'🆕', monthField:'tgl', monthLabel:'Tanggal Masuk', alias:{nopol:['nopolisi','nopol','nopolbaru']}, tplCols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopollama','Nopol Lama'],['nopol','Nopol Terbaru'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']], cols:[['_no','No','skip'],['tgl','Tanggal Masuk','date'],['nopol','No Polisi'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','No Rangka'],['nosin','No Mesin'],['stnk','STNK','date'],['pajak','Pajak','date'],['dealer','Dealer']] },
   stnk:    { label:'STNK', owner:'', icon:'📄', monthField:'pajak', monthLabel:'Tgl Pajak', cols:[['_no','No','skip'],['nopol','Nopol'],['merk','Type'],['warna','Warna'],['tahun','Tahun'],['noka','Rangka'],['nosin','Mesin'],['pajak','Tgl Pajak','date'],['plate','Plate'],['company','Company'],['area','Area'],['pic','User/pic'],['hp','No HP/Telp']], keyFn:d=>[d.nopol,d.pajak].map(x=>vehNorm(x)).join('|') },
   kir:     { label:'KIR', owner:'', icon:'📋', monthField:'kir', monthLabel:'Masa Berlaku KIR', cols:[['_no','No','skip'],['nopol','No Polisi'],['merk','Type'],['nokir','No KIR'],['kir','Masa Berlaku KIR','date'],['ket','Keterangan']] },
   lokasi:  { label:'BAST', owner:'', icon:'🚚', cols:[['_no','No','skip'],['tgl','Tanggal','date'],['nopol','No Polisi'],['status','Status (Customer / Standby / Terjual)'],['pt','PT / Customer'],['asal','Lokasi Asal'],['tujuan','Lokasi Tujuan'],['nobast','No BAST'],['tglbast','Tgl BAST','date'],['pic','PIC Penerima'],['ket','Keterangan']], keyFn:d=>[d.nopol,d.tgl,d.tujuan,d.nobast].map(x=>vehNorm(x)).join('|') },
   polis:   { label:'Polis Asuransi', owner:'', icon:'🛡️', cols:[['_no','No','skip'],['nopol','License No'],['merk','Description'],['warna','Color'],['tahun','Year'],['noka','Chassis'],['nosin','Engine'],['stnk','STNK','date'],['asuransi','Insurance'],['nopolis','Police no'],['mulai','Beginning','date'],['akhir','Ending','date']] }
 };
 let VEH_TAB = 'baru', VEH_ITEMS = [], VEH_EDIT = null, VEH_READY = true;
+const vehCols = T => T.tplCols || T.cols;
 const vehData = T => T.cols.filter(c=>c[2]!=='skip');
 const vehNorm = v => String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,'');
 let VEH_KLOAD = {}, VEH_COUNT = {}, VEH_BUSY = false;
@@ -4152,7 +4154,7 @@ function vdBuild(){
   const rows = new Map();
   const slot = d=>{ const k = vdKey(d.nopol); if(!k) return null; /* tanpa nopol tidak masuk dashboard */ if(!rows.has(k)) rows.set(k,{}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
   const fill = (r,o)=>{ Object.keys(o).forEach(f=>{ if(o[f] && !r[f]) r[f]=o[f]; }); };
-  vehList('baru').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,tgl:d.tgl,stnk:d.stnk,pajak:d.pajak,kir:d.kir}); });
+  vehList('baru').forEach(x=>{ const d=x.data||{}, r=slot(d); if(r && d.nopollama) vdHist(r, d.nopollama+' - '+d.nopol); if(r) fill(r,{nopol:vdCur(d.nopol),merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin,tgl:d.tgl,stnk:d.stnk,pajak:d.pajak,kir:d.kir}); });
   const latestOf = (kind,f)=>{ const m=new Map(); vehList(kind).forEach(x=>{ const d=x.data||{}, k=vdKey(d.nopol); if(!k) return; const b=m.get(k); if(!b || String(d[f]||'')>=String(b[f]||'')) m.set(k,d); }); return m; };
   const getR = (k,d)=>{ if(!rows.has(k)) rows.set(k,{nopol:vdCur(d.nopol)}); const r=rows.get(k); vdHist(r,d.nopol); return r; };
   latestOf('stnk','pajak').forEach((d,k)=>{ const r=getR(k,d); fill(r,{merk:d.merk,warna:d.warna,tahun:d.tahun,noka:d.noka,nosin:d.nosin}); if(d.pajak) r.pajak=d.pajak; if(d.company) r.pt=r.pt||d.company; });
@@ -4303,6 +4305,7 @@ async function vehSave(){
   if(!vehCanEdit(VEH_TAB)){ showToast('Ruangan ini hanya bisa diubah oleh timnya.', true); return; }
   const T = VEH_TABS[VEH_TAB], d = {};
   vehData(T).forEach(c=>{ d[c[0]] = ($id('vf_'+c[0]).value||'').trim(); });
+  if(VEH_EDIT){ const ex = (VEH_ITEMS.find(x=>x.id===VEH_EDIT)||{}).data||{}; Object.keys(ex).forEach(k=>{ if(!(k in d)) d[k]=ex[k]; }); }
   if(!d.nopol && !(VEH_TAB==='baru' && d.noka)){ showToast(VEH_TAB==='baru' ? 'Isi No Polisi atau No Rangka.' : 'No. Polisi wajib diisi.', true); return; }
   if(!VEH_EDIT && VEH_TAB==='polis'){
     const old = vehFindByNopol(d.nopol);
@@ -4329,12 +4332,12 @@ async function vehDelete(id){
 function vehXlsxOk(){ if(typeof XLSX==='undefined'){ showToast('Library Excel belum termuat, cek koneksi internet.', true); return false; } return true; }
 function vehTemplate(){
   if(!vehXlsxOk()) return; const T = VEH_TABS[VEH_TAB];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([T.cols.map(c=>c[1])]), T.label.slice(0,31));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([vehCols(T).map(c=>c[1])]), T.label.slice(0,31));
   XLSX.writeFile(wb, 'template-'+VEH_TAB+'.xlsx');
 }
 function vehExport(){
   if(!vehXlsxOk()) return; const T = VEH_TABS[VEH_TAB], list = vehFiltered();
-  const aoa = [T.cols.map(c=>c[1])]; list.forEach((x,i)=>aoa.push(T.cols.map(c=>c[2]==='skip'?i+1:((x.data||{})[c[0]]||''))));
+  const C = vehCols(T), aoa = [C.map(c=>c[1])]; list.forEach((x,i)=>aoa.push(C.map(c=>c[2]==='skip'?i+1:((x.data||{})[c[0]]||''))));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), T.label.slice(0,31));
   XLSX.writeFile(wb, 'vehicle-'+VEH_TAB+'.xlsx');
 }
@@ -4352,7 +4355,7 @@ async function vehImport(evt){
   if(!vehXlsxOk()) return;
   if(!VEH_KLOAD[VEH_TAB]){ showToast('Tunggu data tab ini selesai dimuat dulu.', true); return; }
   try{
-    const T = VEH_TABS[VEH_TAB];
+    const T0 = VEH_TABS[VEH_TAB], T = {...T0, cols:vehCols(T0)};
     const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:''});
     const keyN = [vehNorm(T.cols.find(c=>c[0]==='nopol')[1]),'nopolisi','nopol']; const hi = aoa.findIndex(r=>r.some(c=>keyN.includes(vehNorm(c))));
@@ -4360,7 +4363,7 @@ async function vehImport(evt){
     let hdr = aoa[hi], start = hi+1;
     const sub = aoa[hi+1] || [], names = new Set(T.cols.map(c=>vehNorm(c[1])));
     if(sub.filter(c=>names.has(vehNorm(c))).length>=2){ hdr = hdr.map((h,i)=> names.has(vehNorm(sub[i])) ? sub[i] : h); start = hi+2; }
-    const idx = T.cols.map(c=>{ let n=c[3]||1, at=-1; hdr.forEach((h,i)=>{ if(at<0 && vehNorm(h)===vehNorm(c[1]) && --n===0) at=i; }); return c[2]==='skip' ? -1 : at; });
+    const idx = T.cols.map(c=>{ let n=c[3]||1, at=-1; const al = (T.alias&&T.alias[c[0]])||[]; hdr.forEach((h,i)=>{ if(at<0 && (vehNorm(h)===vehNorm(c[1]) || al.includes(vehNorm(h))) && --n===0) at=i; }); return c[2]==='skip' ? -1 : at; });
     const rk = T.keyFn || (d=>(vehNorm(d.nopol)||('k'+vehNorm(d.noka)))+'|'+vehNorm(d.nopolis));
     const REPL = VEH_TAB==='polis';
     const seen = new Set(vehList().map(x=>REPL ? vehNorm((x.data||{}).nopol) : rk(x.data||{})));
@@ -4858,7 +4861,7 @@ function hideSplash(){
   setTimeout(hideSplash, 900);
 })();
 </script>
-<button id="reloadBtn" type="button" onclick="appRefresh()" title="Muat ulang aplikasi (ambil versi terbaru tanpa menutup)" aria-label="Muat ulang aplikasi">↻</button>
+
 <style>#reloadBtn{position:fixed;top:4px;left:4px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(100,116,139,.5);background:rgba(255,255,255,.92);color:#1d4ed8;font-size:17px;line-height:1;font-weight:700;cursor:pointer;z-index:9999;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}#reloadBtn:hover{background:#1d4ed8;color:#fff}#reloadBtn.spin{animation:rlspin .8s linear infinite}@keyframes rlspin{to{transform:rotate(360deg)}}@media print{#reloadBtn{display:none}}</style>
 <script>
 async function appRefresh(){
