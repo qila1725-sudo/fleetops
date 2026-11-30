@@ -4641,13 +4641,14 @@ function printAcc(id){
   td.n{width:3.2%}td.q{width:45%;padding-right:10px}td.a{width:48.6%;font-weight:600;white-space:pre-wrap;word-break:break-word}tr.sp td{height:9px}
   .bt{display:flex;gap:34px;margin-top:14px}.bx{width:48%;height:225px;border:1.3px solid #111;padding:8px 10px;font-size:11px}
   .sg{width:48%;padding-top:84px;font-size:10.5px;position:relative;height:225px}.sg .ln{position:absolute;bottom:2px;left:0;border-top:1px solid #111;font-size:9px;padding-top:2px;width:56%}
-  </style></head><body><table class="pg"><thead><tr><td><div class="pgsp" style="height:12mm"></div></td></tr></thead><tbody><tr><td>
+  @media screen{html{background:#6b7280}body{width:210mm;margin:64px auto 30px !important;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.55);min-height:297mm;transform-origin:top center}}@media print{#vbar{display:none !important}}
+  #vbar{position:fixed;top:0;left:0;right:0;height:46px;background:#1f2937;color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:99;font:600 13px Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4)}#vbar b{margin-right:auto;font-weight:700}#vbar button{background:#374151;color:#fff;border:1px solid #4b5563;border-radius:8px;padding:7px 14px;font:600 12.5px Arial;cursor:pointer}#vbar button:hover{background:#4b5563}#vbar button.p{background:#2563eb;border-color:#2563eb}</style></head><body><div id="vbar"><b>Report Viewer</b><button onclick="zm(-.1)">− Zoom</button><span id="zv">100%</span><button onclick="zm(.1)">+ Zoom</button><button onclick="zm(0)">100%</button><button class="p" onclick="window.print()">🖨 Cetak</button><button onclick="window.close()">✕ Tutup</button></div><table class="pg"><thead><tr><td><div class="pgsp" style="height:12mm"></div></td></tr></thead><tbody><tr><td>
   <div class="hd"><img src="${ACC_LOGO}"><div class="co"><b class="t">PT Asuransi Buana Independent</b><div class="r"><div>T &nbsp;021 - 6266286<br>F &nbsp;021 - 6263005<br>w &nbsp;www.abi.id</div><div><b>Head &nbsp; Office</b><br>Jl. Pintu Besar Selatan<br>No.78 - Jakarta 11110</div></div></div></div>
   <h1>Laporan Kerusakan Kendaraan Bermotor</h1>
   <div class="imp"><div>Penting:</div><div>Penting sekali untuk mengetahui nama dan alamat dari mereka yang menyaksikan kejadiannya. Jika mengalami kecelakaan, tertanggung harus berusaha guna mencegah agar kerusakan- kerusakan yang di deritanya jangan sampai bertambah. Janganlah mengakui tanggung jawab terhadap pihak lain sebelum dirundingkan dengan PT. Asuransi Buana Independent</div></div>
   <table class="t">${rows}</table>
   <div class="bt"><div class="bx">Gambar:</div><div class="sg">Demikian, pernyataan di atas dibuat dengan sebenarnya<br>di...................................., tanggal ${E(spkFmtDate(d.a_tgl))}<div class="ln">tanda tangan/nama jelas/stempel perusahaan</div></div></div>
-  </td></tr></tbody><tfoot><tr><td><div class="pgsp" style="height:12mm"></div></td></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  </td></tr></tbody><tfoot><tr><td><div class="pgsp" style="height:12mm"></div></td></tr></tfoot></table><script>var Z=1;function zm(d){Z=d===0?1:Math.min(2,Math.max(.4,Z+d));document.body.style.zoom=Z;document.getElementById('zv').textContent=Math.round(Z*100)+'%'}<\/script></body></html>`);
   w.document.close();
 }
 
@@ -4824,7 +4825,8 @@ function printSpk(id){
   .nt{border-top:1.3px solid #000;padding:8px 10px;height:176px;line-height:1.4}.nt .s{font-size:10.5px;margin-top:4px}
   .sg{border-top:1.3px solid #000;padding:9px 10px;display:flex;justify-content:space-between}.sb{width:23%;border:1.3px solid #000}
   .sb div:first-child{height:138px}.sb div:last-child{border-top:1.3px solid #000;text-align:center;padding:2px 0}
-  </style></head><body><table class="pg"><thead><tr><td><div class="pgsp" style="height:10mm"></div></td></tr></thead><tbody><tr><td><div class="f">
+  @media screen{html{background:#6b7280}body{width:210mm;margin:64px auto 30px !important;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.55);min-height:297mm;transform-origin:top center}}@media print{#vbar{display:none !important}}
+  #vbar{position:fixed;top:0;left:0;right:0;height:46px;background:#1f2937;color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:99;font:600 13px Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4)}#vbar b{margin-right:auto;font-weight:700}#vbar button{background:#374151;color:#fff;border:1px solid #4b5563;border-radius:8px;padding:7px 14px;font:600 12.5px Arial;cursor:pointer}#vbar button:hover{background:#4b5563}#vbar button.p{background:#2563eb;border-color:#2563eb}</style></head><body><div id="vbar"><b>Report Viewer</b><button onclick="zm(-.1)">− Zoom</button><span id="zv">100%</span><button onclick="zm(.1)">+ Zoom</button><button onclick="zm(0)">100%</button><button class="p" onclick="window.print()">🖨 Cetak</button><button onclick="window.close()">✕ Tutup</button></div><table class="pg"><thead><tr><td><div class="pgsp" style="height:10mm"></div></td></tr></thead><tbody><tr><td><div class="f">
   <div class="hd"><div class="lg"><img src="${SPK_LOGO}"><b>PT. Dokar Putra Mandiri</b></div>
    <div class="tt"><h1>SURAT PERINTAH KERJA<br>PERAWATAN&amp; PERBAIKAN KENDARAAN</h1>No. urut : ${E(a.no)}</div>
    <div class="ad">Jl. Kelapa Dua Raya No. 28<br>Jakarta Barat 11550<br>Tel. 021-549 2988, 549 2932<br>Fax. 021-549 3092</div></div>
@@ -4835,7 +4837,7 @@ function printSpk(id){
   <div class="rw"><div class="bx h3"><u>Permintaan</u><div class="tx">${E(a.job)}</div></div><div class="bx h3"><u>Pengerjaan</u><div class="tx">${E(a.work)}</div></div></div>
   <div class="nt"><u>Note / Catatan</u><div class="s">&gt; Tagihan ke PT Dokar Putra Mandiri<br>&gt; Tidak tambal ban dan tidak tambah angin nitrogen(kecuali free)<br>&gt; Semua pengerjaaan dan penggantian part harus sesuai dengan SPK, jika ada perbedaan harus konfirmasi ke Dokar. perbedaan selisih harga diluar tanggung jawab kami.${a.note?'<br><br>'+E(a.note):''}</div></div>
   <div class="sg"><div class="sb"><div></div><div>Pengguna</div></div><div class="sb"><div></div><div>Bengkel</div></div><div class="sb"><div></div><div>Diketahui</div></div></div>
-  </div></td></tr></tbody><tfoot><tr><td><div class="pgsp" style="height:10mm"></div></td></tr></tfoot></table><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  </div></td></tr></tbody><tfoot><tr><td><div class="pgsp" style="height:10mm"></div></td></tr></tfoot></table><script>var Z=1;function zm(d){Z=d===0?1:Math.min(2,Math.max(.4,Z+d));document.body.style.zoom=Z;document.getElementById('zv').textContent=Math.round(Z*100)+'%'}<\/script></body></html>`);
   w.document.close();
 }
 document.addEventListener('keydown', e=>{ if(e.key==='Enter' && $id('spkGateBg').classList.contains('show')) submitSpkGate(); if(e.key==='Escape'){ closeSpkGate(); closeSpkForm(); } });
