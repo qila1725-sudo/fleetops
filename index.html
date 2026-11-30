@@ -4107,6 +4107,7 @@ async function vehCount(kind){
 async function vehLoadKind(k){
   let all=[], off=0;
   for(;;){ const r = await sbGet('vehicle_items',`select=*&kind=eq.${k}&order=created_at.desc,id.desc&limit=1000&offset=${off}`); all=all.concat(r||[]); if(!r || r.length<1000) break; off+=1000; }
+  if(k==='baru') all.forEach(x=>{ const d=x.data; if(d && !String(d.nopol||'').trim() && String(d.nopollama||'').trim()){ d.nopol=d.nopollama; d.nopollama=''; } }); /* nopol terbaru kosong = plat tidak berganti, pakai nopol yang tertulis */
   VEH_ITEMS = VEH_ITEMS.filter(x=>x.kind!==k).concat(all); VEH_KLOAD[k] = true; VEH_COUNT[k] = all.length; VEH_READY = true;
 }
 async function vehEnsure(k){
@@ -4374,6 +4375,7 @@ async function vehImport(evt){
     const baruBy = new Map(); if(VEH_TAB==='baru') vehList().forEach(x=>{ const k=vehKey((x.data||{}).nopol); if(k && !baruBy.has(k)) baruBy.set(k,x); });
     aoa.slice(start).forEach(r=>{
       const d = {}; T.cols.forEach((c,i)=>{ if(c[2]==='skip') return; const v = idx[i]>=0 ? r[idx[i]] : ''; d[c[0]] = c[2]==='date' ? vehDate(v) : String(v==null?'':v).replace(/\s+/g,' ').trim(); });
+      if(VEH_TAB==='baru' && !d.nopol && d.nopollama){ d.nopol = d.nopollama; d.nopollama = ''; }
       if(!d.nopol && !(VEH_TAB==='baru' && d.noka)) return;
       if(REPL){
         const k = vehNorm(d.nopol), old = byNopol.get(k);
