@@ -4317,6 +4317,11 @@ async function vehSave(){
   vehData(T).forEach(c=>{ d[c[0]] = ($id('vf_'+c[0]).value||'').trim(); });
   if(VEH_EDIT){ const ex = (VEH_ITEMS.find(x=>x.id===VEH_EDIT)||{}).data||{}; Object.keys(ex).forEach(k=>{ if(!(k in d)) d[k]=ex[k]; }); }
   if(!d.nopol && !(VEH_TAB==='baru' && d.noka)){ showToast(VEH_TAB==='baru' ? 'Isi No Polisi atau No Rangka.' : 'No. Polisi wajib diisi.', true); return; }
+  if(VEH_TAB==='baru'){
+    const nk = vehKey(d.nopol), fk = vehNorm(d.noka);
+    const clash = VEH_ITEMS.find(x=>x.kind==='baru' && x.id!==VEH_EDIT && ((nk && vehKey((x.data||{}).nopol)===nk) || (fk && vehNorm((x.data||{}).noka)===fk)));
+    if(clash){ const c = clash.data||{}; showToast(`Tidak bisa disimpan: ${nk && vehKey(c.nopol)===nk ? 'nopol '+d.nopol : 'no rangka '+d.noka} sudah ada di Mobil Baru. Pakai tombol Ubah pada baris tersebut.`, true); return; }
+  }
   if(!VEH_EDIT && VEH_TAB==='polis'){
     const old = vehFindByNopol(d.nopol);
     if(old){
@@ -4386,7 +4391,7 @@ async function vehImport(evt){
     const seen = new Set(vehList().map(x=>REPL ? vehNorm((x.data||{}).nopol) : rk(x.data||{})));
     const byNopol = new Map(); if(REPL) vehList().forEach(x=>{ const k=vehNorm((x.data||{}).nopol); if(k && !byNopol.has(k)) byNopol.set(k,x); });
     const out = [], pend = new Map(), upd = new Map(); let dup = 0, same = 0;
-    const baruBy = new Map(); if(VEH_TAB==='baru') vehList().forEach(x=>{ const k=vehKey((x.data||{}).nopol); if(k && !baruBy.has(k)) baruBy.set(k,x); });
+    const baruBy = new Map(), baruByNoka = new Map(); if(VEH_TAB==='baru') vehList().forEach(x=>{ const dd=x.data||{}, k=vehKey(dd.nopol), f=vehNorm(dd.noka); if(k && !baruBy.has(k)) baruBy.set(k,x); if(f && !baruByNoka.has(f)) baruByNoka.set(f,x); });
     aoa.slice(start).forEach(r=>{
       const d = {}; T.cols.forEach((c,i)=>{ if(c[2]==='skip') return; const v = idx[i]>=0 ? r[idx[i]] : ''; d[c[0]] = c[2]==='date' ? vehDate(v) : String(v==null?'':v).replace(/\s+/g,' ').trim(); });
       if(VEH_TAB==='baru' && !d.nopol && d.nopollama){ d.nopol = d.nopollama; d.nopollama = ''; }
@@ -4398,25 +4403,31 @@ async function vehImport(evt){
         else { const e = {kind:VEH_TAB, data:d}; pend.set(k,e); out.push(e); }
         return;
       }
-      if(VEH_TAB==='baru' && d.nopollama && d.nopol){
-        const ok = vehKey(d.nopollama), nk = vehKey(d.nopol), old = baruBy.get(ok);
-        if(ok && ok!==nk && old && !baruBy.has(nk)){ /* unit lama diganti nopolnya: perbarui data yang sudah ada, nopol lama jadi riwayat */
-          const m = {...(upd.has(old.id) ? upd.get(old.id).data : old.data)}; Object.keys(d).forEach(k=>{ if(d[k]) m[k]=d[k]; });
-          upd.set(old.id,{item:old,data:m}); baruBy.set(nk,old); return;
+      if(VEH_TAB==='baru'){
+        const nk = vehKey(d.nopol), ok = vehKey(d.nopollama), fk = vehNorm(d.noka);
+        const old = (nk && baruBy.get(nk)) || (fk && baruByNoka.get(fk)) || (ok && ok!==nk && baruBy.get(ok)) || null;
+        if(old && !old.id){ Object.keys(d).forEach(k=>{ if(d[k] && !old.data[k]) old.data[k]=d[k]; }); dup++; return; } /* dobel di dalam file yang sama */
+        if(old){ /* nopol / no rangka sudah ada: lengkapi data yang ada, tidak membuat baris baru */
+          const base = upd.has(old.id) ? upd.get(old.id).data : old.data, m = {...base}, prev = vehKey(base.nopol);
+          Object.keys(d).forEach(k=>{ if(d[k]) m[k]=d[k]; });
+          if(prev && nk && prev!==nk && !m.nopollama) m.nopollama = base.nopol; /* nopol lama jadi riwayat */
+          if(nk) baruBy.set(nk,old); if(fk) baruByNoka.set(fk,old);
+          upd.set(old.id,{item:old,data:m}); return;
         }
+        const e = {kind:VEH_TAB, data:d}; out.push(e); if(nk) baruBy.set(nk,e); if(fk) baruByNoka.set(fk,e); return;
       }
       const key = rk(d);
       if(seen.has(key)){ dup++; return; } seen.add(key);
       out.push({kind:VEH_TAB, data:d});
     });
     const changes = [...upd.values()].filter(u=>{ if(vehSame(u.data,u.item.data)){ same++; return false; } return true; });
-    if(!out.length && !changes.length){ showToast(REPL ? `Tidak ada perubahan: ${same} polis sama dengan yang sudah ada.` : (dup?`Semua ${dup} baris sudah ada (dilewati).`:'Tidak ada baris data yang bisa diimpor.'), true); return; }
+    if(!out.length && !changes.length){ showToast(REPL ? `Tidak ada perubahan: ${same} polis sama dengan yang sudah ada.` : ((dup||same)?`Semua ${dup+same} baris sudah ada (nopol atau no rangka sama), tidak ada yang ditambahkan.`:'Tidak ada baris data yang bisa diimpor.'), true); return; }
     if(REPL && changes.length && !confirm(`${changes.length.toLocaleString('id-ID')} unit sudah punya polis dan akan DITIMPA dengan data baru dari file (perpanjangan).\n${out.length.toLocaleString('id-ID')} unit lain akan ditambahkan sebagai data baru.\n\nLanjutkan?`)) return;
     let n = 0;
     if(changes.length){ showToast(`Memperbarui ${changes.length.toLocaleString('id-ID')} polis...`); n = await vehApplyUpdates(changes); }
     for(let i=0;i<out.length;i+=200){ const r = await sbInsert('vehicle_items', out.slice(i,i+200)); VEH_ITEMS = [...r, ...VEH_ITEMS]; }
     renderVeh();
-    showToast(REPL ? `Import selesai: ${out.length} polis baru, ${n} polis ditimpa (perpanjangan)${same?`, ${same} tidak berubah`:''}.` : `Import selesai: ${out.length} data masuk${n?`, ${n} data diperbarui karena ganti nopol`:''}${dup?`, ${dup} duplikat dilewati`:''}.`);
+    showToast(REPL ? `Import selesai: ${out.length} polis baru, ${n} polis ditimpa (perpanjangan)${same?`, ${same} tidak berubah`:''}.` : `Import selesai: ${out.length} data baru masuk${n?`, ${n} data yang sudah ada dilengkapi/diperbarui`:''}${(dup+same)?`, ${dup+same} dobel dilewati`:''}.`);
   }catch(e){ showToast(/check constraint|vehicle_items_kind/i.test(String(e.message||e)) ? 'Ruangan ini belum aktif di database. Jalankan dashboard-vehicle-lokasi.sql di Supabase.' : 'Import gagal: '+String(e.message||e).slice(0,140), true); }
 }
 function backToSpkChoice(){ spkShowOnly('spkChoiceScreen'); }
