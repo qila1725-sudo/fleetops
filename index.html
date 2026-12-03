@@ -4169,7 +4169,7 @@ function vdBuild(){
   best.forEach((d,k)=>{ const r = rows.get(k) || (rows.set(k,{nopol:vdCur(d.nopol)}), rows.get(k)); r.lokasi=d.tujuan||''; r.nobast=d.nobast||''; r.status=d.status||''; r.tglpindah=d.tgl||''; if(d.pt) r.pt=d.pt; });
   return [...rows.values()].map(r=>{ if(Array.isArray(r.hist)) r.hist=r.hist.join(', '); return r; }).sort((a,b)=>String(b.tgl||'').localeCompare(String(a.tgl||'')) || String(a.nopol||'').localeCompare(String(b.nopol||'')));
 }
-const VD_COLS = [['No Polisi','nopol'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['Tanggal Masuk Mobil','tgl','date'],['STNK','stnk','exp'],['Tgl Pajak','pajak','date'],['Plate','plate'],['Area','area'],['User / PIC','pic'],['No HP / Telp','hp'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
+const VD_COLS = [['No Polisi','nopol'],['Type','merk'],['Warna','warna'],['Tahun','tahun'],['No Rangka','noka'],['No Mesin','nosin'],['STNK','stnk','exp'],['Tgl Pajak','pajak','date'],['KIR','kir','exp'],['PT / Customer','pt'],['Status','status'],['Tgl Status','tglpindah','date'],['Lokasi Terakhir','lokasi'],['No BAST','nobast'],['Asuransi','asuransi'],['No Polis','nopolis'],['Polis Berakhir','akhir','exp']];
 function vdDetail(i){
   const r = VD_SHOWN[i]; if(!r) return;
   const fmt = (v,t)=>{ if(t==='date' && v && String(v)<'2000') v=''; return vehFmt(v,t); };
@@ -4186,7 +4186,7 @@ function vdRender(rebuild){
   if(rebuild) VD_ROWS = vdBuild();
   $id('vdHead').innerHTML = '<tr><th>NO</th>'+VD_COLS.map(c=>`<th>${c[0].toUpperCase()}</th>`).join('')+'</tr>';
   const q = vehNorm($id('vdSearch').value);
-  const rows = VD_ROWS.filter(r=>{ if(!q) return true; if(r._s===undefined) r._s = vehNorm(VD_COLS.map(c=>r[c[1]]||'').join(' ')+' '+(r.hist||'')); return r._s.includes(q); });
+  const rows = VD_ROWS.filter(r=>{ if(!q) return true; if(r._s===undefined) r._s = vehNorm(VD_COLS.map(c=>r[c[1]]||'').join(' ')+' '+(r.hist||'')+' '+[r.plate,r.area,r.pic,r.hp,r.tgl].filter(Boolean).join(' ')); return r._s.includes(q); });
   const size = Number($id('vdPageSize').value)||0, pages = size ? Math.max(1,Math.ceil(rows.length/size)) : 1;
   if(VD_PAGE>=pages) VD_PAGE=pages-1; if(VD_PAGE<0) VD_PAGE=0;
   const from = size ? VD_PAGE*size : 0, shown = size ? rows.slice(from,from+size) : rows;
