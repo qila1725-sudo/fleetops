@@ -675,7 +675,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     </div>
   </div>
   <div class="spk-body">
-    <div class="sp-tabs" style="margin:0 0 14px;"><button id="tabSpk" class="on" onclick="spkTab('spk')">SPK</button><button id="tabAcc" onclick="spkTab('acc')">Klaim Accident</button><button id="tabRacc" onclick="spkTab('racc')">Record Accident</button></div>
+    <div class="sp-tabs" style="margin:0 0 14px;"><button id="tabSpk" class="on" onclick="spkTab('spk')">SPK</button><button id="tabAcc" onclick="spkTab('acc')">Klaim Accident</button></div>
     <div id="spkPane">
     <div class="spk-kpis">
       <div class="k"><div class="l">TOTAL SPK</div><div class="v" id="spkKTotal">0</div></div>
@@ -699,13 +699,6 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
       <div class="spk-tools"><input id="custSearch" placeholder="Cari kode atau nama customer..." oninput="renderCust()"><button class="btn btn-primary small" onclick="openCustForm()">＋ Tambah Customer</button></div>
       <div class="spk-card"><table class="spk-tbl"><thead><tr><th>CUSTOMER CODE</th><th>CUSTOMER NAME</th><th>PHONE</th><th>AKSI</th></tr></thead><tbody id="custBody"></tbody></table>
       <div id="custEmpty" style="display:none;padding:30px;text-align:center;color:#778;">Belum ada Customer Parameter. Klik <b>Tambah Customer</b>.</div></div>
-    </div>
-    <div id="raccPane" style="display:none">
-      <div class="spk-kpis" id="raccKpis"></div>
-      <div class="spk-tools"><input id="raccSearch" placeholder="Cari nopol, pengemudi, tempat, kerusakan, no. kejadian..." oninput="renderRacc()"><select id="raccBk" onchange="renderRacc()"><option value="">Semua status bengkel</option><option value="Belum">Belum Masuk Bengkel</option><option value="Sedang">Sedang di Bengkel</option><option value="Sudah">Sudah Keluar Bengkel</option></select><select id="raccYear" onchange="renderRacc()"><option value="">Semua Tahun</option></select></div>
-      <div class="spk-card"><table class="spk-tbl"><thead><tr><th>NO</th><th>TGL LAPOR</th><th>NOPOL</th><th>PENGEMUDI</th><th>TEMPAT KEJADIAN</th><th>KERUSAKAN</th><th>TAKSIRAN BIAYA</th><th>STATUS BENGKEL</th><th>NO. KEJADIAN</th></tr></thead><tbody id="raccBody"></tbody></table>
-      <div id="raccEmpty" style="display:none;padding:30px;text-align:center;color:#778;"></div></div>
-      <p class="small-note" style="margin-top:10px;">Riwayat accident diambil otomatis dari Klaim Accident. Untuk menambah atau mengubah, pakai tab Klaim Accident.</p>
     </div>
     <div id="accPane" style="display:none">
       <div class="spk-tools"><input id="accSearch" placeholder="Cari no. kejadian, pengemudi, nopol, tempat, bengkel..." oninput="renderAcc()"><select id="accBkFilter" onchange="renderAcc()"><option value="">Semua status bengkel</option><option value="Belum">Belum Masuk Bengkel</option><option value="Sedang">Sedang di Bengkel</option><option value="Sudah">Sudah Keluar Bengkel</option></select></div>
@@ -4525,18 +4518,7 @@ const rcRp = n => 'Rp '+(Number(n)||0).toLocaleString('id-ID');
 const rcNum = v => Number(String(v==null?'':v).replace(/[^\d]/g,''))||0;
 function rcYears(selId, dates){ const sel=$id(selId), cur=sel.value, ys=[...new Set(dates.map(d=>String(d||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse(); const h='<option value="">Semua Tahun</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join(''); if(sel.dataset.h!==h){ sel.innerHTML=h; sel.dataset.h=h; sel.value=ys.includes(cur)?cur:''; } }
 function rcKpis(id, items){ $id(id).innerHTML = items.map(x=>`<div class="k"><div class="l">${x[0]}</div><div class="v" style="${x[2]||''}">${x[1]}</div></div>`).join(''); }
-function renderRacc(){
-  const all = ACC_LIST.slice().sort((a,b)=>String(b.tgl||'').localeCompare(String(a.tgl||'')));
-  rcYears('raccYear', all.map(a=>a.tgl));
-  const q=($id('raccSearch').value||'').toLowerCase(), bk=$id('raccBk').value, y=$id('raccYear').value;
-  const rows = all.filter(a=>(!y||String(a.tgl||'').slice(0,4)===y) && (!bk||String(a.d.bk_status||'Belum Masuk Bengkel').startsWith(bk)) && (!q||[a.no,a.peng,a.nopol,a.d.k_tempat,a.d.p1_rusak,a.d.bk_nama].join(' ').toLowerCase().includes(q)));
-  const cnt = k=>rows.filter(a=>String(a.d.bk_status||'Belum Masuk Bengkel').startsWith(k)).length;
-  const units = new Set(rows.map(a=>String(a.nopol||'').replace(/\W/g,'').toUpperCase()).filter(Boolean)).size;
-  rcKpis('raccKpis',[['TOTAL ACCIDENT',rows.length.toLocaleString('id-ID')],['UNIT TERLIBAT',units.toLocaleString('id-ID')],['SEDANG DI BENGKEL',cnt('Sedang'),'color:var(--warn)'],['SUDAH KELUAR BENGKEL',cnt('Sudah'),'color:var(--ok)']]);
-  $id('raccBody').innerHTML = rows.map((a,i)=>`<tr><td>${i+1}</td><td>${spkFmtDate(String(a.tgl).split('T')[0])}</td><td><b>${spkEsc(a.nopol)}</b></td><td>${spkEsc(a.peng||'-')}</td><td>${spkEsc(a.d.k_tempat||'-')}</td><td style="min-width:200px;">${spkEsc(a.d.p1_rusak||'-')}</td><td>${rcNum(a.d.p1_taksiran)?rcRp(a.d.p1_taksiran):spkEsc(a.d.p1_taksiran||'-')}</td><td>${spkEsc(a.d.bk_status||'Belum Masuk Bengkel')}</td><td>${spkEsc(a.no)}</td></tr>`).join('');
-  $id('raccEmpty').style.display = rows.length?'none':'block'; $id('raccEmpty').textContent = all.length ? 'Tidak ada record accident yang cocok.' : 'Belum ada record accident. Record muncul otomatis setelah Klaim Accident dibuat.';
-}
-function spkTab(t){ ['spk','acc','ws','cust','racc'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc'],['tabRacc','racc']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='racc') renderRacc(); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
+function spkTab(t){ ['spk','acc','ws','cust'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
 const ACC_OPT={YN:['01 - Ya','02 - Tidak'],JENIS:['01 - Kecelakaan lalu lintas','02 - Lainnya'],BKSTATUS:['Belum Masuk Bengkel','Sedang di Bengkel','Sudah Keluar Bengkel'],KENDJ:['','Minibus','Box Barang'],HARI:['01 - Senin','02 - Selasa','03 - Rabu','04 - Kamis','05 - Jumat','06 - Sabtu','07 - Minggu']};
 const ACC_HEAD=[['No. Kejadian','t','a_no'],['Jenis Kecelakaan','s','a_jenis','JENIS'],['Hari/Tanggal Pelaporan','dt','a_hari','a_tgl','a_jam'],['Pengemudi','t','a_pengemudi'],['No. Polisi','t','a_nopol'],['Golongan / No. SIM','d','a_gol','a_sim']];
 const ACC_TABS={
