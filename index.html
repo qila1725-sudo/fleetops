@@ -677,12 +677,6 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
   <div class="spk-body">
     <div class="sp-tabs" style="margin:0 0 14px;"><button id="tabSpk" class="on" onclick="spkTab('spk')">SPK</button><button id="tabAcc" onclick="spkTab('acc')">Klaim Accident</button></div>
     <div id="spkPane">
-    <div class="spk-kpis">
-      <div class="k"><div class="l">TOTAL SPK</div><div class="v" id="spkKTotal">0</div></div>
-      <div class="k"><div class="l">DRAFT</div><div class="v" id="spkKDraft">0</div></div>
-      <div class="k"><div class="l">SEDANG DIKERJAKAN</div><div class="v" id="spkKProses" style="color:var(--warn)">0</div></div>
-      <div class="k"><div class="l">SELESAI</div><div class="v" id="spkKSelesai" style="color:var(--ok)">0</div></div>
-    </div>
     <div class="spk-tools">
       <input id="spkSearch" placeholder="Cari no. SPK, nopol, PT, pekerjaan, bengkel..." oninput="renderSpk()">
       <select id="spkFilter" onchange="renderSpk()"><option value="">Semua status</option><option value="draft">Draft</option><option value="proses">Dikerjakan</option><option value="selesai">Selesai</option></select>
@@ -4500,8 +4494,6 @@ async function spkCycle(id){ const order=['draft','proses','selesai']; const x=S
 const SPK_LBL={draft:'Draft',proses:'Dikerjakan',selesai:'Selesai'};
 function renderSpk(){
   const all=spkLoad(), q=($id('spkSearch').value||'').toLowerCase(), f=$id('spkFilter').value;
-  $id('spkKTotal').textContent=all.length;
-  ['draft','proses','selesai'].forEach(k=>{ $id('spkK'+k[0].toUpperCase()+k.slice(1)).textContent = all.filter(a=>a.status===k).length; });
   const rows=all.filter(a=>(!f||a.status===f) && (!q || [a.no,a.nopol,a.pt,a.job,a.bengkel].join(' ').toLowerCase().includes(q)));
   $id('spkBody').innerHTML = rows.map(a=>`<tr>
     <td><b>${spkEsc(a.no)}</b></td><td>${spkFmtDate(a.date)}</td><td><b>${spkEsc(a.nopol)}</b></td><td>${spkEsc(a.pt||'-')}</td>
