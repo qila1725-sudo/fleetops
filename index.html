@@ -675,7 +675,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     </div>
   </div>
   <div class="spk-body">
-    <div class="sp-tabs" style="margin:0 0 14px;"><button id="tabSpk" class="on" onclick="spkTab('spk')">SPK</button><button id="tabAcc" onclick="spkTab('acc')">Klaim Accident</button></div>
+    <div class="sp-tabs" style="margin:0 0 14px;"><button id="tabSpk" class="on" onclick="spkTab('spk')">SPK</button><button id="tabAcc" onclick="spkTab('acc')">Klaim Accident</button><button id="tabRsv" onclick="spkTab('rsv')">Record Service</button></div>
     <div id="spkPane">
     <div class="spk-tools">
       <input id="spkSearch" placeholder="Cari no. SPK, nopol, PT, pekerjaan, bengkel..." oninput="renderSpk()">
@@ -693,6 +693,13 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
       <div class="spk-tools"><input id="custSearch" placeholder="Cari kode atau nama customer..." oninput="renderCust()"><button class="btn btn-primary small" onclick="openCustForm()">＋ Tambah Customer</button></div>
       <div class="spk-card"><table class="spk-tbl"><thead><tr><th>CUSTOMER CODE</th><th>CUSTOMER NAME</th><th>PHONE</th><th>AKSI</th></tr></thead><tbody id="custBody"></tbody></table>
       <div id="custEmpty" style="display:none;padding:30px;text-align:center;color:#778;">Belum ada Customer Parameter. Klik <b>Tambah Customer</b>.</div></div>
+    </div>
+    <div id="rsvPane" style="display:none">
+      <div class="spk-kpis" id="rsvKpis"></div>
+      <div class="spk-tools"><input id="rsvSearch" placeholder="Cari nopol, PT, pekerjaan, workshop, catatan..." oninput="renderRsv()"><select id="rsvSrc" onchange="renderRsv()"><option value="">Semua sumber</option><option value="SPK">SPK</option><option value="Reminder">Update Service (Reminder)</option></select><select id="rsvMonth" onchange="renderRsv()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select><select id="rsvYear" onchange="renderRsv()"><option value="">Semua Tahun</option></select><button class="btn-outline green" onclick="exportRsv()">⬇ Export Excel</button></div>
+      <div class="spk-card" style="overflow:auto;"><table class="spk-tbl"><thead><tr><th>NO</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>KENDARAAN</th><th>PEKERJAAN / CATATAN</th><th>WORKSHOP</th><th>KM SERVICE</th><th>BIAYA</th><th>SUMBER</th></tr></thead><tbody id="rsvBody"></tbody></table>
+      <div id="rsvEmpty" style="display:none;padding:30px;text-align:center;color:#778;"></div></div>
+      <p class="small-note" style="margin-top:10px;">Riwayat service semua tahun, gabungan dari SPK dan Update Service di Reminder. Untuk menambah atau mengubah, pakai SPK atau tombol Update di Reminder.</p>
     </div>
     <div id="accPane" style="display:none">
       <div class="spk-tools"><input id="accSearch" placeholder="Cari no. kejadian, pengemudi, nopol, tempat, bengkel..." oninput="renderAcc()"><select id="accBkFilter" onchange="renderAcc()"><option value="">Semua status bengkel</option><option value="Belum">Belum Masuk Bengkel</option><option value="Sedang">Sedang di Bengkel</option><option value="Sudah">Sudah Keluar Bengkel</option></select></div>
@@ -4573,7 +4580,35 @@ const rcRp = n => 'Rp '+(Number(n)||0).toLocaleString('id-ID');
 const rcNum = v => Number(String(v==null?'':v).replace(/[^\d]/g,''))||0;
 function rcYears(selId, dates){ const sel=$id(selId), cur=sel.value, ys=[...new Set(dates.map(d=>String(d||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse(); const h='<option value="">Semua Tahun</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join(''); if(sel.dataset.h!==h){ sel.innerHTML=h; sel.dataset.h=h; sel.value=ys.includes(cur)?cur:''; } }
 function rcKpis(id, items){ $id(id).innerHTML = items.map(x=>`<div class="k"><div class="l">${x[0]}</div><div class="v" style="${x[2]||''}">${x[1]}</div></div>`).join(''); }
-function spkTab(t){ ['spk','acc','ws','cust'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
+function rsvRows(){
+  const out=[];
+  spkLoad().forEach(a=>out.push({src:'SPK',date:String(a.date||'').slice(0,10),nopol:a.nopol||'',pt:a.pt||'',unit:'',job:a.job||'',bengkel:a.bengkel||'',km:a.km||'',cost:rcNum(a.cost)}));
+  (DB.history||[]).forEach(h=>out.push({src:'Reminder',date:String(h.lastdate||'').slice(0,10),nopol:h.nopol||'',pt:h.pt||'',unit:h.type||'',job:h.note||'Service berkala',bengkel:'',km:h.lastkm||'',cost:0}));
+  return out.sort((x,y)=>String(y.date).localeCompare(String(x.date)) || String(x.nopol).localeCompare(String(y.nopol)));
+}
+function rsvFiltered(){
+  const all=rsvRows(); rcYears('rsvYear', all.map(r=>r.date));
+  const q=($id('rsvSearch').value||'').toLowerCase(), sr=$id('rsvSrc').value, m=$id('rsvMonth').value, y=$id('rsvYear').value;
+  return {all, rows: all.filter(r=>(!sr||r.src===sr) && (!y||r.date.slice(0,4)===y) && (!m||r.date.slice(5,7)===m) && (!q||[r.nopol,r.pt,r.unit,r.job,r.bengkel].join(' ').toLowerCase().includes(q)))};
+}
+function renderRsv(){
+  const {all,rows}=rsvFiltered();
+  const total=rows.reduce((t,r)=>t+r.cost,0), units=new Set(rows.map(r=>String(r.nopol).replace(/\W/g,'').toUpperCase()).filter(Boolean)).size;
+  const ys=[...new Set(rows.map(r=>r.date.slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort();
+  rcKpis('rsvKpis',[['TOTAL RECORD SERVICE',rows.length.toLocaleString('id-ID')],['UNIT YANG DISERVIS',units.toLocaleString('id-ID')],['TAHUN',ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+' – '+ys[ys.length-1]):'-'],['TOTAL BIAYA (SPK)',rcRp(total),'color:var(--ok)']]);
+  const LIM=1000, shown=rows.slice(0,LIM);
+  $id('rsvBody').innerHTML = shown.map((r,i)=>`<tr><td>${i+1}</td><td>${spkFmtDate(r.date)}</td><td><b>${spkEsc(r.nopol)}</b></td><td>${spkEsc(r.pt||'-')}</td><td>${spkEsc(r.unit||'-')}</td><td style="min-width:200px;">${spkEsc(r.job||'-')}</td><td>${spkEsc(r.bengkel||'-')}</td><td>${r.km?kmFmt(r.km):'-'}</td><td>${r.cost?rcRp(r.cost):'-'}</td><td>${r.src==='SPK'?'SPK':'Update Reminder'}</td></tr>`).join('');
+  $id('rsvEmpty').style.display = rows.length?'none':'block'; $id('rsvEmpty').textContent = all.length ? 'Tidak ada record service yang cocok.' : 'Belum ada record service.';
+  if(rows.length>LIM) $id('rsvBody').insertAdjacentHTML('beforeend',`<tr><td colspan="10" style="text-align:center;color:#778;padding:12px;">Menampilkan ${LIM.toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} record. Persempit filter atau pakai Export Excel untuk semuanya.</td></tr>`);
+}
+function exportRsv(){
+  const {rows}=rsvFiltered(); if(!rows.length){ showToast('Tidak ada data untuk diunduh.', true); return; }
+  const blob = XLB.build({ name:'Record Service', title:'Record Service', meta:[new Date().toLocaleString('id-ID'), rows.length+' record'],
+    headers:['No','Tanggal','Nopol','Nama PT','Kendaraan','Pekerjaan / Catatan','Workshop','KM Service','Biaya','Sumber'], widths:[6,13,13,32,26,44,22,13,15,16],
+    rows: rows.map((r,i)=>[String(i+1), r.date?spkFmtDate(r.date):'', r.nopol, r.pt, r.unit, r.job, r.bengkel, r.km?kmFmt(r.km):'', r.cost?String(r.cost):'', r.src==='SPK'?'SPK':'Update Reminder']) });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='record-service.xlsx'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+function spkTab(t){ ['spk','acc','ws','cust','rsv'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc'],['tabRsv','rsv']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='rsv') renderRsv(); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
 const ACC_OPT={YN:['01 - Ya','02 - Tidak'],JENIS:['01 - Kecelakaan lalu lintas','02 - Lainnya'],BKSTATUS:['Belum Masuk Bengkel','Sedang di Bengkel','Sudah Keluar Bengkel'],KENDJ:['','Minibus','Box Barang'],HARI:['01 - Senin','02 - Selasa','03 - Rabu','04 - Kamis','05 - Jumat','06 - Sabtu','07 - Minggu']};
 const ACC_HEAD=[['No. Kejadian','t','a_no'],['Jenis Kecelakaan','s','a_jenis','JENIS'],['Hari/Tanggal Pelaporan','dt','a_hari','a_tgl','a_jam'],['Pengemudi','t','a_pengemudi'],['No. Polisi','t','a_nopol'],['Golongan / No. SIM','d','a_gol','a_sim']];
 const ACC_TABS={
