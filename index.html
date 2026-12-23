@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FleetOps — Fleet Maintenance Suite</title>
+<title>DPM OPS — Fleet Maintenance Suite</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -507,6 +507,7 @@
   .spk-kpis .k{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:14px 16px;}
   .spk-kpis .k .l{font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:.03em;}
   .spk-kpis .k .v{font-size:25px;font-weight:800;margin-top:4px;}
+  .rsv-tbl th,.rsv-tbl td{border:1px solid #d5dbe8;vertical-align:top;} .rsv-tbl thead th{background:#1d4ed8;color:#fff;text-align:left;} .rsv-tbl td:nth-child(11),.rsv-tbl td:nth-child(12),.rsv-tbl td:nth-child(13){min-width:220px;max-width:340px;white-space:normal;}
   .spk-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .spk-tools input,.spk-tools select{padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff;}
   .spk-tools input{flex:1;min-width:200px;}
@@ -532,7 +533,7 @@
 <body>
 <div id="splashScreen">
   <img class="splash-logo" src="data:image/png;base64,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" alt="dokar">
-  <div class="splash-title">FleetOps</div>
+  <div class="splash-title">DPM OPS</div>
   <div class="splash-sub">Fleet Maintenance Suite</div>
 </div>
 
@@ -556,7 +557,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-card">
-    <div class="login-brand"><div class="dot logo">🚚</div><div><span class="t1">FleetOps</span><span class="t2">Fleet Maintenance Suite</span></div></div>
+    <div class="login-brand"><div class="dot logo">🚚</div><div><span class="t1">DPM OPS</span><span class="t2">Fleet Maintenance Suite</span></div></div>
     <h1>Masuk ke sistem</h1>
     <p class="sub">Gunakan akun admin untuk mengelola data kendaraan.</p>
     <div class="login-error" id="loginError">Username atau password salah.</div>
@@ -696,10 +697,11 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     </div>
     <div id="rsvPane" style="display:none">
       <div class="spk-kpis" id="rsvKpis"></div>
-      <div class="spk-tools"><input id="rsvSearch" placeholder="Cari nopol, PT, pekerjaan, workshop, catatan..." oninput="renderRsv()"><select id="rsvMonth" onchange="renderRsv()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select><select id="rsvYear" onchange="renderRsv()"><option value="">Semua Tahun</option></select><button class="btn-outline green" onclick="exportRsv()">⬇ Export Excel</button></div>
-      <div class="spk-card" style="overflow:auto;"><table class="spk-tbl"><thead><tr><th>NO</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>KENDARAAN</th><th>PEKERJAAN / CATATAN</th><th>WORKSHOP</th><th>KM SERVICE</th><th>BIAYA</th></tr></thead><tbody id="rsvBody"></tbody></table>
+      <div class="spk-tools"><input id="rsvSearch" placeholder="Cari no. SPK, nopol, user, bengkel, permintaan, pengerjaan, note..." oninput="rsvPage=1;renderRsv()"><select id="rsvMonth" onchange="rsvPage=1;renderRsv()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select><select id="rsvYear" onchange="rsvPage=1;renderRsv()"><option value="">Semua Tahun</option></select><button class="btn-outline green" onclick="exportRsv()">⬇ Export Excel</button><button class="btn-outline" onclick="$id('rsvFile').click()">⬆ Import Excel</button><input type="file" id="rsvFile" accept=".xlsx,.xls" style="display:none" onchange="rsvImport(event)"></div>
+      <div class="spk-card" style="overflow:auto;"><table class="spk-tbl rsv-tbl"><thead><tr><th rowspan="2">NO</th><th rowspan="2">NO. SPK</th><th rowspan="2">DATE</th><th rowspan="2">NOPOL</th><th rowspan="2">TYPE</th><th colspan="2" style="text-align:center">USER</th><th rowspan="2">BENGKEL</th><th rowspan="2">CITY</th><th rowspan="2">KM.</th><th rowspan="2">PERMINTAAN</th><th rowspan="2">PENGERJAAN</th><th rowspan="2">NOTE</th></tr><tr><th>COMPANY</th><th>PERSONAL</th></tr></thead><tbody id="rsvBody"></tbody></table>
       <div id="rsvEmpty" style="display:none;padding:30px;text-align:center;color:#778;"></div></div>
-      <p class="small-note" style="margin-top:10px;">Riwayat service semua tahun. Setiap SPK yang diinput di tab SPK otomatis masuk ke sini.</p>
+      <div id="rsvPager" style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:#445;"></div>
+      <p class="small-note" style="margin-top:10px;">Record service semua tahun. Setiap SPK yang diinput di tab SPK otomatis masuk ke sini. Import Excel akan mengganti seluruh isi yang diimpor sebelumnya.</p>
     </div>
     <div id="accPane" style="display:none">
       <div class="spk-tools"><input id="accSearch" placeholder="Cari no. kejadian, pengemudi, nopol, tempat, bengkel..." oninput="renderAcc()"><select id="accBkFilter" onchange="renderAcc()"><option value="">Semua status bengkel</option><option value="Belum">Belum Masuk Bengkel</option><option value="Sedang">Sedang di Bengkel</option><option value="Sudah">Sudah Keluar Bengkel</option></select></div>
@@ -791,7 +793,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     <div class="sidebar">
       <div class="brand">
         <div class="dot logo">🚚</div>
-        <div class="names"><span class="t1">FleetOps</span><span class="pro">PRO</span><span class="t2">Fleet Maintenance Suite</span></div>
+        <div class="names"><span class="t1">DPM OPS</span><span class="pro">PRO</span><span class="t2">Fleet Maintenance Suite</span></div>
         <button class="sb-toggle" onclick="toggleSidebar()" title="Tutup menu" aria-label="Tutup menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
       <div class="region-sw"><label for="regionSw">Wilayah data</label><select id="regionSw" onchange="switchRegion(this.value)"><option value="jabodetabek">Jabodetabek</option><option value="jabanusul">Jabanusul</option><option value="nonjawa">Non Jawa</option></select></div>
@@ -4086,7 +4088,7 @@ async function toggleDesktopNotif(){
   if(perm!=='granted'){ showToast('Izin notifikasi ditolak. Aktifkan lewat pengaturan browser kalau berubah pikiran.', true); updateDesktopNotifBtnUI(); return; }
   localStorage.setItem('fleetops_desktop_notif','on');
   updateDesktopNotifBtnUI();
-  new Notification('FleetOps', { body:'Notifikasi desktop aktif. Anda akan diingatkan kalau ada kendaraan yang jatuh tempo service.', icon:'icon-192.png' });
+  new Notification('DPM OPS', { body:'Notifikasi desktop aktif. Anda akan diingatkan kalau ada kendaraan yang jatuh tempo service.', icon:'icon-192.png' });
   showToast('Notifikasi desktop diaktifkan.');
 }
 // Kirim notifikasi desktop kalau ada unit overdue/mendekati BARU dibanding pengecekan terakhir,
@@ -4102,7 +4104,7 @@ function maybeFireDesktopNotif(urgent){
   if(urgent.length>0 && (isNew || now-last>60*60*1000)){
     const overdueCount = urgent.filter(v=>statusOf(v)==='bad').length;
     const soonCount = urgent.length-overdueCount;
-    const n = new Notification('FleetOps — Pengingat Service', {
+    const n = new Notification('DPM OPS — Pengingat Service', {
       body:`${urgent.length} unit perlu perhatian (${overdueCount} overdue, ${soonCount} mendekati jatuh tempo).`,
       icon:'icon-192.png', tag:'fleetops-reminder'
     });
@@ -4500,12 +4502,24 @@ async function openReminderFromSpk(r){ if(!r){ backToSpkChoice(); return; } setR
 function openSpkWork(){ spkShowOnly('spkScreen'); renderSpk(); spkReload(); }
 function spkNextNo(list,type){
   const code={bengkel:'01',luar:'02',luarkota:'03'}[type]||'01', pre=code+String(new Date().getFullYear()).slice(2)+'-';
-  const n=list.filter(x=>String(x.no).startsWith(pre)).map(x=>parseInt(String(x.no).slice(pre.length))||0);
-  return pre+String((n.length?Math.max(...n):0)+1).padStart(4,'0');
+  const n=list.map(x=>String(x.no).replace(/^DPM/,'')).filter(v=>v.startsWith(pre)).map(v=>parseInt(v.slice(pre.length))||0);
+  return 'DPM'+pre+String((n.length?Math.max(...n):0)+1).padStart(4,'0');
 }
 function spkTypeChanged(){
   const t=(document.querySelector('input[name=spk_type]:checked')||{}).value||'bengkel', o=spkEditId? SPK_LIST.find(a=>a.id===spkEditId):null;
   $id('spk_no').value = (o && o.type===t) ? o.no : spkNextNo(spkLoad(), t);
+  if(!(o && o.type===t)) spkBumpNo();
+}
+// lanjutkan nomor dari data Record Service (Excel master) supaya tidak bentrok dengan nomor lama
+const _spkMax={};
+async function spkBumpNo(){
+  try{
+    const el=$id('spk_no'), cur=String(el.value||''), m=cur.match(/^DPM(\d{4}-)(\d+)$/); if(!m) return;
+    const pre=m[1];
+    if(_spkMax[pre]===undefined){ const r=await sbGet('record_service',`select=no_spk&no_spk=like.${pre}*&order=no_spk.desc&limit=1`); _spkMax[pre]=r&&r[0]? (parseInt(String(r[0].no_spk).slice(pre.length))||0) : 0; }
+    if(String(el.value)!==cur) return;
+    const num=parseInt(m[2]); if(_spkMax[pre]>=num) el.value='DPM'+pre+String(_spkMax[pre]+1).padStart(4,'0');
+  }catch(e){}
 }
 function spkToday(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function spkFmtDate(x){ if(!x) return '-'; const p=String(x).split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:x; }
@@ -4530,7 +4544,7 @@ function openSpkForm(id){
   $id('spkWsList').innerHTML=WS_LIST.map(w=>`<option value="${spkEsc(w.name)}">${spkEsc(w.code)}</option>`).join(''); $id('spkCustList').innerHTML=CUST_LIST.map(c=>`<option value="${spkEsc(c.name)}">${spkEsc(c.code)}</option>`).join('');
   const sp=(t)=>{ const p=String(t||'').split('T'); return [p[0]||'', (p[1]||'').slice(0,5)]; };
   const now=new Date(), hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  $id('spk_no').value = x? x.no : spkNextNo(list,'bengkel');
+  $id('spk_no').value = x? x.no : spkNextNo(list,'bengkel'); if(!x) spkBumpNo();
   document.querySelectorAll('input[name=spk_type]').forEach(r=>r.checked = (r.value===(x? x.type : 'bengkel')));
   $id('spk_bengkel').value = x? x.bengkel : ''; $id('spk_nopol').value = x? x.nopol : '';
   $id('spk_model').value = x? x.model : ''; $id('spk_brand').value = x? x.brand : ''; $id('spk_vtype').value = x? x.vtype : '';
@@ -4580,32 +4594,88 @@ const rcRp = n => 'Rp '+(Number(n)||0).toLocaleString('id-ID');
 const rcNum = v => Number(String(v==null?'':v).replace(/[^\d]/g,''))||0;
 function rcYears(selId, dates){ const sel=$id(selId), cur=sel.value, ys=[...new Set(dates.map(d=>String(d||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse(); const h='<option value="">Semua Tahun</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join(''); if(sel.dataset.h!==h){ sel.innerHTML=h; sel.dataset.h=h; sel.value=ys.includes(cur)?cur:''; } }
 function rcKpis(id, items){ $id(id).innerHTML = items.map(x=>`<div class="k"><div class="l">${x[0]}</div><div class="v" style="${x[2]||''}">${x[1]}</div></div>`).join(''); }
+let RSV_CACHE={}, RSV_BUSY=false, rsvPage=1, rsvInit=false, RSV_ERR='';
+const RSV_PS=100;
+const rsvFromDb=r=>({no:r.no_spk||'',date:r.tgl||'',nopol:r.nopol||'',type:r.tipe||'',company:r.company||'',personal:r.personal||'',bengkel:r.bengkel||'',city:r.city||'',km:r.km||'',req:r.permintaan||'',work:r.pengerjaan||'',note:r.note||''});
+function rsvYearSel(){
+  const sel=$id('rsvYear'), cy=new Date().getFullYear(); let h='<option value="">Semua Tahun</option>'; for(let y=cy;y>=2020;y--) h+=`<option value="${y}">${y}</option>`;
+  sel.innerHTML=h; sel.value=String(cy); rsvInit=true;
+}
+async function rsvEnsure(){
+  const y=$id('rsvYear').value, key=y||'all';
+  if(RSV_CACHE.all || RSV_CACHE[key] || RSV_BUSY) return;
+  RSV_BUSY=true; RSV_ERR=''; renderRsv();
+  try{
+    let q='select=*&order=tgl.desc.nullslast,id.desc'; if(y) q+=`&tgl=gte.${y}-01-01&tgl=lte.${y}-12-31`;
+    let all=[], off=0;
+    for(;;){ const r=await sbGet('record_service',`${q}&limit=1000&offset=${off}`); all=all.concat((r||[]).map(rsvFromDb)); if(!r||r.length<1000) break; off+=1000; $id('rsvEmpty').textContent='Memuat data... '+all.length.toLocaleString('id-ID')+' baris'; }
+    RSV_CACHE[key]=all;
+  }catch(e){ console.error(e); RSV_CACHE[key]=[]; RSV_ERR='Tabel "record_service" belum ada di database. Jalankan record-service.sql di Supabase, lalu klik Import Excel.'; }
+  RSV_BUSY=false; renderRsv();
+}
 function rsvRows(){
-  const out=[];
-  spkLoad().forEach(a=>out.push({src:'SPK',date:String(a.date||'').slice(0,10),nopol:a.nopol||'',pt:a.pt||'',unit:'',job:a.job||'',bengkel:a.bengkel||'',km:a.km||'',cost:rcNum(a.cost)}));
-  return out.sort((x,y)=>String(y.date).localeCompare(String(x.date)) || String(x.nopol).localeCompare(String(y.nopol)));
+  const y=$id('rsvYear').value, base=RSV_CACHE.all||RSV_CACHE[y||'all']||[];
+  const have=new Set(base.map(r=>String(r.no).replace(/^DPM/,'')).filter(Boolean)), out=base.slice();
+  spkLoad().forEach(a=>{ const k=String(a.no||'').replace(/^DPM/,''); if(k&&have.has(k)) return; const d=String(a.date||'').slice(0,10); if(y&&d.slice(0,4)!==y) return;
+    out.push({no:a.no||'',date:d,nopol:a.nopol||'',type:[a.brand,a.model,a.vtype].filter(Boolean).join(' '),company:a.pt||'',personal:a.pic||'',bengkel:a.bengkel||'',city:'',km:a.km||'',req:a.job||'',work:a.work||'',note:a.note||''}); });
+  return out.sort((x,z)=>String(z.date).localeCompare(String(x.date)));
 }
 function rsvFiltered(){
-  const all=rsvRows(); rcYears('rsvYear', all.map(r=>r.date));
-  const q=($id('rsvSearch').value||'').toLowerCase(), m=$id('rsvMonth').value, y=$id('rsvYear').value;
-  return {all, rows: all.filter(r=>(!y||r.date.slice(0,4)===y) && (!m||r.date.slice(5,7)===m) && (!q||[r.nopol,r.pt,r.unit,r.job,r.bengkel].join(' ').toLowerCase().includes(q)))};
+  const all=rsvRows(), q=($id('rsvSearch').value||'').toLowerCase().trim(), m=$id('rsvMonth').value;
+  return {all, rows: all.filter(r=>(!m||String(r.date).slice(5,7)===m) && (!q||(r._s||(r._s=[r.no,r.nopol,r.type,r.company,r.personal,r.bengkel,r.city,r.req,r.work,r.note].join(' ').toLowerCase())).includes(q)))};
 }
 function renderRsv(){
+  if(!rsvInit) rsvYearSel();
+  rsvEnsure();
   const {all,rows}=rsvFiltered();
-  const total=rows.reduce((t,r)=>t+r.cost,0), units=new Set(rows.map(r=>String(r.nopol).replace(/\W/g,'').toUpperCase()).filter(Boolean)).size;
-  const ys=[...new Set(rows.map(r=>r.date.slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort();
-  rcKpis('rsvKpis',[['TOTAL RECORD SERVICE',rows.length.toLocaleString('id-ID')],['UNIT YANG DISERVIS',units.toLocaleString('id-ID')],['TAHUN',ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+' – '+ys[ys.length-1]):'-'],['TOTAL BIAYA',rcRp(total),'color:var(--ok)']]);
-  const LIM=1000, shown=rows.slice(0,LIM);
-  $id('rsvBody').innerHTML = shown.map((r,i)=>`<tr><td>${i+1}</td><td>${spkFmtDate(r.date)}</td><td><b>${spkEsc(r.nopol)}</b></td><td>${spkEsc(r.pt||'-')}</td><td>${spkEsc(r.unit||'-')}</td><td style="min-width:200px;">${spkEsc(r.job||'-')}</td><td>${spkEsc(r.bengkel||'-')}</td><td>${r.km?kmFmt(r.km):'-'}</td><td>${r.cost?rcRp(r.cost):'-'}</td></tr>`).join('');
-  $id('rsvEmpty').style.display = rows.length?'none':'block'; $id('rsvEmpty').textContent = all.length ? 'Tidak ada record service yang cocok.' : 'Belum ada record service.';
-  if(rows.length>LIM) $id('rsvBody').insertAdjacentHTML('beforeend',`<tr><td colspan="9" style="text-align:center;color:#778;padding:12px;">Menampilkan ${LIM.toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} record. Persempit filter atau pakai Export Excel untuk semuanya.</td></tr>`);
+  const units=new Set(rows.map(r=>String(r.nopol).replace(/\W/g,'').toUpperCase()).filter(Boolean)).size;
+  const ys=[...new Set(rows.map(r=>String(r.date).slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort();
+  rcKpis('rsvKpis',[['TOTAL RECORD SERVICE',rows.length.toLocaleString('id-ID')],['UNIT YANG DISERVIS',units.toLocaleString('id-ID')],['TAHUN',ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+' – '+ys[ys.length-1]):'-']]);
+  const pages=Math.max(1,Math.ceil(rows.length/RSV_PS)); if(rsvPage>pages) rsvPage=pages; if(rsvPage<1) rsvPage=1;
+  const st=(rsvPage-1)*RSV_PS, shown=rows.slice(st,st+RSV_PS), E=spkEsc;
+  $id('rsvBody').innerHTML = shown.map((r,i)=>`<tr><td>${st+i+1}</td><td>${E(r.no||'-')}</td><td>${r.date?spkFmtDate(r.date):'-'}</td><td><b>${E(r.nopol||'-')}</b></td><td>${E(r.type||'-')}</td><td>${E(r.company||'-')}</td><td>${E(r.personal||'-')}</td><td>${E(r.bengkel||'-')}</td><td>${E(r.city||'-')}</td><td>${r.km?kmFmt(r.km):'-'}</td><td>${E(r.req||'-')}</td><td>${E(r.work||'-')}</td><td>${E(r.note||'-')}</td></tr>`).join('');
+  const em=$id('rsvEmpty'); em.style.display = rows.length?'none':'block';
+  if(!rows.length){ if(RSV_BUSY) em.textContent='Memuat data...'; else if(RSV_ERR) em.textContent=RSV_ERR; else em.textContent = all.length ? 'Tidak ada record service yang cocok.' : 'Belum ada record service. Klik Import Excel untuk memasukkan data.'; }
+  $id('rsvPager').innerHTML = rows.length? `<span>${(st+1).toLocaleString('id-ID')}–${(st+shown.length).toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')}</span><button class="btn-outline" ${rsvPage<=1?'disabled':''} onclick="rsvPage--;renderRsv()">‹ Sebelumnya</button><span>Hal ${rsvPage}/${pages}</span><button class="btn-outline" ${rsvPage>=pages?'disabled':''} onclick="rsvPage++;renderRsv()">Berikutnya ›</button>` : '';
 }
 function exportRsv(){
   const {rows}=rsvFiltered(); if(!rows.length){ showToast('Tidak ada data untuk diunduh.', true); return; }
   const blob = XLB.build({ name:'Record Service', title:'Record Service', meta:[new Date().toLocaleString('id-ID'), rows.length+' record'],
-    headers:['No','Tanggal','Nopol','Nama PT','Kendaraan','Pekerjaan / Catatan','Workshop','KM Service','Biaya'], widths:[6,13,13,32,26,44,22,13,15],
-    rows: rows.map((r,i)=>[String(i+1), r.date?spkFmtDate(r.date):'', r.nopol, r.pt, r.unit, r.job, r.bengkel, r.km?kmFmt(r.km):'', r.cost?String(r.cost):'']) });
+    headers:['No','No. SPK','Date','Nopol','Type','User - Company','User - Personal','Bengkel','City','Km.','Permintaan','Pengerjaan','Note'], widths:[6,14,12,13,24,26,20,26,12,10,34,50,40],
+    rows: rows.map((r,i)=>[String(i+1), r.no, r.date?spkFmtDate(r.date):'', r.nopol, r.type, r.company, r.personal, r.bengkel, r.city, r.km?kmFmt(r.km):'', r.req, r.work, r.note]) });
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='record-service.xlsx'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+function rsvProg(t){ let d=$id('rsvProg'); if(!t){ if(d) d.remove(); return; } if(!d){ d=document.createElement('div'); d.id='rsvProg'; d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;'; d.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px 30px;font-size:14px;font-weight:600;max-width:90vw;text-align:center;"></div>'; document.body.appendChild(d); } d.firstChild.textContent=t; }
+function rsvDate(v){
+  if(v===''||v==null) return null;
+  if(typeof v==='number'&&v>20000&&v<80000){ const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000); return d.toISOString().slice(0,10); }
+  const t=String(v).trim(); let m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); return m? m[0] : null;
+}
+async function rsvImport(evt){
+  const file=evt.target.files[0]; evt.target.value=''; if(!file) return;
+  if(!vehXlsxOk()) return;
+  if(!confirm('Semua isi Record Service yang ada sekarang akan DIHAPUS dan diganti dengan isi file Excel ini. Lanjutkan?')) return;
+  try{
+    rsvProg('Membaca file Excel... (bisa 10-30 detik untuk file besar)'); await new Promise(r=>setTimeout(r,60));
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}), ws=wb.Sheets['Sheet1']||wb.Sheets[wb.SheetNames[0]];
+    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+    const hi=aoa.findIndex(r=>r.some(c=>vehNorm(c)==='nospk')); if(hi<0){ rsvProg(''); showToast('Kolom "No. SPK" tidak ditemukan di file.', true); return; }
+    let hdr=aoa[hi].map(vehNorm), start=hi+1; const sub=(aoa[hi+1]||[]).map(vehNorm);
+    if(sub.includes('company')||sub.includes('personal')){ hdr=hdr.map((h,i)=>sub[i]||h); start=hi+2; }
+    const ix=n=>hdr.indexOf(n), C={no:ix('nospk'),tgl:ix('date')>=0?ix('date'):ix('tanggal'),nopol:ix('nopol'),tipe:ix('type'),company:ix('company'),personal:ix('personal'),bengkel:ix('bengkel'),city:ix('city'),km:ix('km'),req:ix('permintaan'),work:ix('pengerjaan'),note:ix('note')};
+    const g=(r,k)=>C[k]>=0? r[C[k]] : '', tx=v=>{ const t=String(v==null?'':v).trim(); return t||null; };
+    const rows=[]; for(let i=start;i<aoa.length;i++){ const r=aoa[i];
+      const o={no_spk:tx(g(r,'no')),tgl:rsvDate(g(r,'tgl')),nopol:tx(g(r,'nopol')),tipe:tx(g(r,'tipe')),company:tx(g(r,'company')),personal:tx(g(r,'personal')),bengkel:tx(g(r,'bengkel')),city:tx(g(r,'city')),km:null,permintaan:tx(g(r,'req')),pengerjaan:tx(g(r,'work')),note:tx(g(r,'note'))};
+      const kv=String(g(r,'km')).replace(/\D/g,''); if(kv&&kv.length<=12) o.km=Number(kv);
+      if(!o.no_spk&&!o.nopol&&!o.permintaan&&!o.pengerjaan) continue; rows.push(o); }
+    if(!rows.length){ rsvProg(''); showToast('Tidak ada baris data di file.', true); return; }
+    const cy=new Date().getFullYear();
+    for(let y=2000;y<=cy+1;y++){ rsvProg('Menghapus isi lama... '+y); await sb(`record_service?tgl=gte.${y}-01-01&tgl=lte.${y}-12-31`,{method:'DELETE',prefer:'return=minimal'}); }
+    await sb('record_service?tgl=is.null',{method:'DELETE',prefer:'return=minimal'});
+    const CH=500; for(let i=0;i<rows.length;i+=CH){ rsvProg(`Mengimpor ${Math.min(i+CH,rows.length).toLocaleString('id-ID')} / ${rows.length.toLocaleString('id-ID')} baris...`); await sb('record_service',{method:'POST',body:rows.slice(i,i+CH),prefer:'return=minimal'}); }
+    RSV_CACHE={}; rsvProg(''); showToast(`${rows.length.toLocaleString('id-ID')} baris Record Service berhasil diimpor.`); rsvPage=1; renderRsv();
+  }catch(e){ console.error(e); rsvProg(''); RSV_CACHE={}; showToast(/record_service/.test(String(e.message))&&/(404|42P01|relation|schema cache)/.test(String(e.message)) ? 'Tabel record_service belum ada. Jalankan record-service.sql di Supabase.' : 'Import gagal: '+String(e.message||e).slice(0,160), true); }
 }
 function spkTab(t){ ['spk','acc','ws','cust','rsv'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc'],['tabRsv','rsv']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='rsv') renderRsv(); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
 const ACC_OPT={YN:['01 - Ya','02 - Tidak'],JENIS:['01 - Kecelakaan lalu lintas','02 - Lainnya'],BKSTATUS:['Belum Masuk Bengkel','Sedang di Bengkel','Sudah Keluar Bengkel'],KENDJ:['','Minibus','Box Barang'],HARI:['01 - Senin','02 - Selasa','03 - Rabu','04 - Kamis','05 - Jumat','06 - Sabtu','07 - Minggu']};
@@ -4671,10 +4741,10 @@ async function accFillVeh(report){
   }
 }
 function accNextNo(){
-  // Format: ACC-YYYY/MM-NNNNNN  (nomor urut berjalan per tahun, bulan mengikuti tanggal hari ini)
+  // Format: DPMACC-YYYY/MM-NNNNNN  (nomor urut berjalan per tahun, bulan mengikuti tanggal hari ini)
   const d=new Date(), yr=String(d.getFullYear()), mm=String(d.getMonth()+1).padStart(2,'0'), pre='ACC-'+yr+'/';
-  const n=ACC_LIST.map(x=>String(x.no||'')).filter(v=>v.startsWith(pre)).map(v=>parseInt(v.split('-').pop())||0);
-  return pre+mm+'-'+String((n.length?Math.max(...n):0)+1).padStart(6,'0');
+  const n=ACC_LIST.map(x=>String(x.no||'').replace(/^DPM/,'')).filter(v=>v.startsWith(pre)).map(v=>parseInt(v.split('-').pop())||0);
+  return 'DPM'+pre+mm+'-'+String((n.length?Math.max(...n):0)+1).padStart(6,'0');
 }
 function openAccForm(id, tabName){
   accBuild(); const x=id? ACC_LIST.find(a=>a.id===id):null; accEditId=x? x.id:null;
@@ -4922,7 +4992,7 @@ const bkStamp=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getM
 const bkAllowed=()=>{ if(acctRegion(currentUser) || String(currentUser&&currentUser.role).toLowerCase()!=='maintenance'){ showToast('Backup hanya untuk akun Maintenance.', true); return false; } return true; };
 async function bkFetchAll(t){ const all=[]; for(let off=0;;off+=1000){ const r=await sbGet(t,`select=*&order=id.asc&limit=1000&offset=${off}`); all.push(...r); if(r.length<1000) break; } return all; }
 async function bkCollect(){
-  const out={_meta:{app:'FleetOps',dibuat:new Date().toISOString(),oleh:currentUser?currentUser.username:''},tables:{}}, st=$id('bkStatus');
+  const out={_meta:{app:'DPM OPS',dibuat:new Date().toISOString(),oleh:currentUser?currentUser.username:''},tables:{}}, st=$id('bkStatus');
   for(const t of BK_TABLES){ st.textContent='Mengambil data: '+t+' ...'; try{ out.tables[t]=await bkFetchAll(t); }catch(e){ out.tables[t]=null; (out._gagal=out._gagal||[]).push(t); } }
   st.textContent=''; return out;
 }
