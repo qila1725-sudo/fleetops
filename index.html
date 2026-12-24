@@ -507,6 +507,8 @@
   .spk-kpis .k{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:14px 16px;}
   .spk-kpis .k .l{font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:.03em;}
   .spk-kpis .k .v{font-size:25px;font-weight:800;margin-top:4px;}
+  .rsv-tbl td:nth-child(2),.rsv-tbl td:nth-child(3),.rsv-tbl td:nth-child(4){white-space:nowrap;min-width:92px;} .rsv-tbl td:nth-child(2){min-width:110px;} .rsv-tbl td:nth-child(4){min-width:105px;}
+  #spkBody td:nth-child(1),#spkBody td:nth-child(3){white-space:nowrap;} #spkBody td:nth-child(1){min-width:125px;} #spkBody td:nth-child(3){min-width:110px;}
   .rsv-tbl th,.rsv-tbl td{border:1px solid #d5dbe8;vertical-align:top;} .rsv-tbl thead th{background:#1d4ed8;color:#fff;text-align:left;} .rsv-tbl td:nth-child(11),.rsv-tbl td:nth-child(12),.rsv-tbl td:nth-child(13){min-width:220px;max-width:340px;white-space:normal;}
   .spk-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .spk-tools input,.spk-tools select{padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff;}
@@ -4569,8 +4571,19 @@ async function saveSpk(){
   if(SPK_LIST.some(a=>a.no===rec.no && a.id!==rec.id)){ showToast('No. SPK sudah dipakai.', true); return; }
   try{
     if(rec.id) await sbUpdate('spk', rec.id, spkToDb(rec)); else await sbInsert('spk', spkToDb(rec));
-    closeSpkForm(); await spkReload(); showToast('SPK disimpan.');
+    await rsvSync(rec, old); closeSpkForm(); await spkReload(); showToast('SPK disimpan.');
   }catch(e){ showToast('Gagal menyimpan: '+e.message, true); }
+}
+// catat SPK ke Record Service (riwayat permanen). Ubah SPK = perbarui baris yang sama; hapus SPK = riwayat tetap.
+async function rsvSync(rec, old){
+  try{
+    const row={no_spk:rec.no,tgl:rec.date||null,nopol:rec.nopol||null,tipe:[rec.brand,rec.model,rec.vtype].filter(Boolean).join(' ')||null,company:rec.pt||null,personal:rec.pic||null,bengkel:rec.bengkel||null,km:rec.km?Number(rec.km):null,permintaan:rec.job||null,pengerjaan:rec.work||null,note:rec.note||null};
+    const key=encodeURIComponent((old&&old.no)||rec.no);
+    const ex=await sbGet('record_service',`select=id&no_spk=eq.${key}&limit=1`);
+    if(ex&&ex[0]) await sb(`record_service?id=eq.${ex[0].id}`,{method:'PATCH',body:row,prefer:'return=minimal'});
+    else await sb('record_service',{method:'POST',body:row,prefer:'return=minimal'});
+    RSV_CACHE={};
+  }catch(e){ console.warn('Record Service belum bisa dicatat (jalankan record-service.sql):', e); }
 }
 async function deleteSpk(id){ if(!confirm('Hapus SPK ini?')) return; try{ await sbDeleteIds('spk',[id]); await spkReload(); showToast('SPK dihapus.'); }catch(e){ showToast('Gagal menghapus: '+e.message, true); } }
 async function spkCycle(id){ const order=['draft','proses','selesai']; const x=SPK_LIST.find(a=>a.id===id); if(!x) return; try{ await sbUpdate('spk', id, {status:order[(order.indexOf(x.status)+1)%3]}); await spkReload(); }catch(e){ showToast('Gagal mengubah status: '+e.message, true); } }
