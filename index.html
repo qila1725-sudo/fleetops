@@ -681,9 +681,9 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     <div id="spkPane">
     <div class="spk-tools">
       <input id="spkSearch" placeholder="Cari no. SPK, nopol, PT, pekerjaan, bengkel..." oninput="renderSpk()">
-      <select id="spkFilter" onchange="renderSpk()"><option value="">Semua status</option><option value="draft">Draft</option><option value="proses">Dikerjakan</option><option value="selesai">Selesai</option></select>
+      <select id="spkFilter" onchange="renderSpk()" style="display:none"><option value="">Semua status</option><option value="draft">Draft</option><option value="proses">Dikerjakan</option><option value="selesai">Selesai</option></select>
     </div>
-    <div class="spk-card"><table class="spk-tbl"><thead><tr><th>NO. SPK</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>PERMINTAAN</th><th>WORKSHOP</th><th>JENIS</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="spkBody"></tbody></table><div class="spk-empty" id="spkEmpty" style="display:none;">Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.</div></div>
+    <div class="spk-card"><table class="spk-tbl"><thead><tr><th>NO. SPK</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>PERMINTAAN</th><th>WORKSHOP</th><th>JENIS</th><th>AKSI</th></tr></thead><tbody id="spkBody"></tbody></table><div class="spk-empty" id="spkEmpty" style="display:none;">Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.</div></div>
     <p class="small-note" style="margin-top:10px;">Data SPK tersimpan di database dan bisa dibuka dari perangkat mana pun.</p>
     </div>
     <div id="wsPane" style="display:none">
@@ -4594,7 +4594,6 @@ function renderSpk(){
   $id('spkBody').innerHTML = rows.map(a=>`<tr>
     <td><b>${spkEsc(a.no)}</b></td><td>${spkFmtDate(a.date)}</td><td><b>${spkEsc(a.nopol)}</b></td><td>${spkEsc(a.pt||'-')}</td>
     <td style="min-width:200px;">${spkEsc(a.job)}</td><td>${spkEsc(a.bengkel||'-')}</td><td>${SPK_TYPE[a.type]||'-'}</td>
-    <td><span class="spk-pill ${a.status}" style="cursor:pointer" title="Klik untuk ganti status" onclick="spkCycle('${a.id}')">${SPK_LBL[a.status]}</span></td>
     <td><div class="spk-act"><button onclick="printSpk('${a.id}')">Cetak</button><button onclick="openSpkForm('${a.id}')">Ubah</button><button class="del" onclick="deleteSpk('${a.id}')">Hapus</button></div></td></tr>`).join('');
   $id('spkEmpty').style.display = rows.length?'none':'block';
   $id('spkEmpty').innerHTML = all.length ? 'Tidak ada SPK yang cocok.' : 'Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.';
