@@ -683,7 +683,7 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
       <input id="spkSearch" placeholder="Cari no. SPK, nopol, PT, pekerjaan, bengkel..." oninput="renderSpk()">
       <select id="spkFilter" onchange="renderSpk()" style="display:none"><option value="">Semua status</option><option value="draft">Draft</option><option value="proses">Dikerjakan</option><option value="selesai">Selesai</option></select>
     </div>
-    <div class="spk-card"><table class="spk-tbl"><thead><tr><th>NO. SPK</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>PERMINTAAN</th><th>WORKSHOP</th><th>JENIS</th><th>AKSI</th></tr></thead><tbody id="spkBody"></tbody></table><div class="spk-empty" id="spkEmpty" style="display:none;">Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.</div></div>
+    <div class="spk-card"><table class="spk-tbl"><thead><tr><th>NO. SPK</th><th>TANGGAL</th><th>NOPOL</th><th>PT</th><th>PERMINTAAN</th><th>WORKSHOP</th><th>JENIS</th><th>DIBUAT</th><th>AKSI</th></tr></thead><tbody id="spkBody"></tbody></table><div class="spk-empty" id="spkEmpty" style="display:none;">Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.</div></div>
     <p class="small-note" style="margin-top:10px;">Data SPK tersimpan di database dan bisa dibuka dari perangkat mana pun.</p>
     </div>
     <div id="wsPane" style="display:none">
@@ -4123,7 +4123,7 @@ const $id = i=>document.getElementById(i);
 const spkEsc = t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let SPK_LIST = [];
 const SPK_TYPE={bengkel:'Bengkel',luar:'Kerja Luar',luarkota:'Kerja Luar Kota'};
-const spkFromDb = r => ({ id:String(r.id), no:r.spk_no, date:r.spk_date, nopol:r.nopol||'', pt:r.pt||'', job:r.job||'', bengkel:r.bengkel||'', cost:Number(r.cost)||0, status:r.status||'draft', by:r.made_by||'', note:r.note||'',
+const spkFromDb = r => ({ cat:r.created_at||'', id:String(r.id), no:r.spk_no, date:r.spk_date, nopol:r.nopol||'', pt:r.pt||'', job:r.job||'', bengkel:r.bengkel||'', cost:Number(r.cost)||0, status:r.status||'draft', by:r.made_by||'', note:r.note||'',
   type:r.spk_type||'bengkel', model:r.model||'', brand:r.brand||'', vtype:r.veh_type||'', pic:r.pic||'', phone:r.handphone||'', km:r.km||'', din:r.date_in||'', dout:r.date_out||'', work:r.pengerjaan||'', alasan:r.alasan||'' });
 const spkToDb = r => ({ spk_no:r.no, spk_date:r.date||null, nopol:r.nopol, pt:r.pt, job:r.job, bengkel:r.bengkel, cost:r.cost, status:r.status, made_by:r.by, note:r.note,
   spk_type:r.type, model:r.model, brand:r.brand, veh_type:r.vtype, pic:r.pic, handphone:r.phone, km:r.km===''?null:Number(r.km), date_in:r.din||null, date_out:r.dout||null, pengerjaan:r.work, alasan:r.alasan });
@@ -4588,12 +4588,13 @@ async function rsvSync(rec, old){
 async function deleteSpk(id){ if(!confirm('Hapus SPK ini?')) return; try{ await sbDeleteIds('spk',[id]); await spkReload(); showToast('SPK dihapus.'); }catch(e){ showToast('Gagal menghapus: '+e.message, true); } }
 async function spkCycle(id){ const order=['draft','proses','selesai']; const x=SPK_LIST.find(a=>a.id===id); if(!x) return; try{ await sbUpdate('spk', id, {status:order[(order.indexOf(x.status)+1)%3]}); await spkReload(); }catch(e){ showToast('Gagal mengubah status: '+e.message, true); } }
 const SPK_LBL={draft:'Draft',proses:'Dikerjakan',selesai:'Selesai'};
+function spkMade(v){ if(!v) return '-'; const d=new Date(v); if(isNaN(d)) return '-'; const z=n=>String(n).padStart(2,'0'); return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}<br><span style="color:#667;font-size:12px">${z(d.getHours())}:${z(d.getMinutes())} WIB</span>`; }
 function renderSpk(){
   const all=spkLoad(), q=($id('spkSearch').value||'').toLowerCase(), f=$id('spkFilter').value;
   const rows=all.filter(a=>(!f||a.status===f) && (!q || [a.no,a.nopol,a.pt,a.job,a.bengkel].join(' ').toLowerCase().includes(q)));
   $id('spkBody').innerHTML = rows.map(a=>`<tr>
     <td><b>${spkEsc(a.no)}</b></td><td>${spkFmtDate(a.date)}</td><td><b>${spkEsc(a.nopol)}</b></td><td>${spkEsc(a.pt||'-')}</td>
-    <td style="min-width:200px;">${spkEsc(a.job)}</td><td>${spkEsc(a.bengkel||'-')}</td><td>${SPK_TYPE[a.type]||'-'}</td>
+    <td style="min-width:200px;">${spkEsc(a.job)}</td><td>${spkEsc(a.bengkel||'-')}</td><td>${SPK_TYPE[a.type]||'-'}</td><td style="white-space:nowrap">${spkMade(a.cat)}</td>
     <td><div class="spk-act"><button onclick="printSpk('${a.id}')">Cetak</button><button onclick="openSpkForm('${a.id}')">Ubah</button><button class="del" onclick="deleteSpk('${a.id}')">Hapus</button></div></td></tr>`).join('');
   $id('spkEmpty').style.display = rows.length?'none':'block';
   $id('spkEmpty').innerHTML = all.length ? 'Tidak ada SPK yang cocok.' : 'Belum ada SPK. Klik <b>Buat SPK Baru</b> untuk memulai.';
