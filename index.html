@@ -698,11 +698,11 @@ const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY_DISINI";</div>
     </div>
     <div id="rsvPane" style="display:none">
       <div class="spk-kpis" id="rsvKpis"></div>
-      <div class="spk-tools"><input id="rsvSearch" placeholder="Cari no. SPK, nopol, user, bengkel, permintaan, pengerjaan, note..." oninput="rsvPage=1;renderRsv()"><select id="rsvMonth" onchange="rsvPage=1;renderRsv()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select><select id="rsvYear" onchange="rsvPage=1;renderRsv()"><option value="">Semua Tahun</option></select><button class="btn-outline green" onclick="exportRsv()">⬇ Export Excel</button><button class="btn-outline" onclick="rsvTemplate()">⬇ Template Excel</button><button class="btn-outline" onclick="$id('rsvFile').click()">⬆ Import Excel</button><input type="file" id="rsvFile" accept=".xlsx,.xls" style="display:none" onchange="rsvImport(event)"></div>
+      <div class="spk-tools"><input id="rsvSearch" placeholder="Cari no. SPK, nopol, user, bengkel, permintaan, pengerjaan, note..." oninput="rsvPage=1;renderRsv()"><select id="rsvMonth" onchange="rsvPage=1;renderRsv()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select><select id="rsvYear" onchange="rsvPage=1;renderRsv()"><option value="">Semua Tahun</option></select><button class="btn-outline green" onclick="exportRsv()">⬇ Export Excel</button><button class="btn-outline" onclick="rsvTemplate()">⬇ Template Excel</button><button class="btn-outline" onclick="$id('rsvFile').click()">⬆ Tambah dari Excel</button><input type="file" id="rsvFile" accept=".xlsx,.xls" style="display:none" onchange="rsvImport(event)"></div>
       <div class="spk-card" style="overflow:auto;"><table class="spk-tbl rsv-tbl"><thead><tr><th rowspan="2">NO</th><th rowspan="2">NO. SPK</th><th rowspan="2">DATE</th><th rowspan="2">NOPOL</th><th rowspan="2">TYPE</th><th colspan="2" style="text-align:center">USER</th><th rowspan="2">BENGKEL</th><th rowspan="2">CITY</th><th rowspan="2">KM.</th><th rowspan="2">PERMINTAAN</th><th rowspan="2">PENGERJAAN</th><th rowspan="2">NOTE</th></tr><tr><th>COMPANY</th><th>PERSONAL</th></tr></thead><tbody id="rsvBody"></tbody></table>
       <div id="rsvEmpty" style="display:none;padding:30px;text-align:center;color:#778;"></div></div>
       <div id="rsvPager" style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:#445;"></div>
-      <p class="small-note" style="margin-top:10px;">Record service semua tahun. Setiap SPK yang diinput di tab SPK otomatis masuk ke sini. Import Excel akan mengganti seluruh isi yang diimpor sebelumnya.</p>
+      <p class="small-note" style="margin-top:10px;">Record service semua tahun. Setiap SPK yang diinput di tab SPK otomatis masuk ke sini. Tambah dari Excel hanya menambah data baru, data yang sudah ada tidak dihapus.</p>
     </div>
     <div id="accPane" style="display:none">
       <div class="spk-tools"><input id="accSearch" placeholder="Cari no. kejadian, pengemudi, nopol, tempat, bengkel..." oninput="renderAcc()"><select id="accBkFilter" onchange="renderAcc()"><option value="">Semua status bengkel</option><option value="Belum">Belum Masuk Bengkel</option><option value="Sedang">Sedang di Bengkel</option><option value="Sudah">Sudah Keluar Bengkel</option></select></div>
@@ -4675,7 +4675,7 @@ function rsvDate(v){
 async function rsvImport(evt){
   const file=evt.target.files[0]; evt.target.value=''; if(!file) return;
   if(!vehXlsxOk()) return;
-  if(!confirm('Semua isi Record Service yang ada sekarang akan DIHAPUS dan diganti dengan isi file Excel ini. Lanjutkan?')) return;
+  if(!confirm('Data di file Excel akan DITAMBAHKAN ke Record Service. Data yang sudah ada tidak dihapus, dan baris dengan No. SPK yang sudah ada dilewati. Lanjutkan?')) return;
   try{
     rsvProg('Membaca file Excel... (bisa 10-30 detik untuk file besar)'); await new Promise(r=>setTimeout(r,60));
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}), ws=wb.Sheets['Sheet1']||wb.Sheets[wb.SheetNames[0]];
@@ -4690,11 +4690,12 @@ async function rsvImport(evt){
       const kv=String(g(r,'km')).replace(/\D/g,''); if(kv&&kv.length<=12) o.km=Number(kv);
       if(!o.no_spk&&!o.nopol&&!o.permintaan&&!o.pengerjaan) continue; rows.push(o); }
     if(!rows.length){ rsvProg(''); showToast('Tidak ada baris data di file.', true); return; }
-    const cy=new Date().getFullYear();
-    for(let y=2000;y<=cy+1;y++){ rsvProg('Menghapus isi lama... '+y); await sb(`record_service?tgl=gte.${y}-01-01&tgl=lte.${y}-12-31`,{method:'DELETE',prefer:'return=minimal'}); }
-    await sb('record_service?tgl=is.null',{method:'DELETE',prefer:'return=minimal'});
-    const CH=500; for(let i=0;i<rows.length;i+=CH){ rsvProg(`Mengimpor ${Math.min(i+CH,rows.length).toLocaleString('id-ID')} / ${rows.length.toLocaleString('id-ID')} baris...`); await sb('record_service',{method:'POST',body:rows.slice(i,i+CH),prefer:'return=minimal'}); }
-    RSV_CACHE={}; rsvProg(''); showToast(`${rows.length.toLocaleString('id-ID')} baris Record Service berhasil diimpor.`); rsvPage=1; renderRsv();
+    const nk=v=>String(v||'').replace(/^DPM/,'').trim().toLowerCase(), kk=o=>o.no_spk? 'n|'+nk(o.no_spk) : 't|'+[o.tgl,o.nopol,o.permintaan].map(x=>String(x||'').toLowerCase()).join('|');
+    const have=new Set(); let off=0;
+    for(;;){ rsvProg('Memeriksa data yang sudah ada... '+have.size.toLocaleString('id-ID')); const r=await sbGet('record_service',`select=no_spk,tgl,nopol,permintaan&order=id.asc&limit=1000&offset=${off}`); (r||[]).forEach(o=>have.add(kk(o))); if(!r||r.length<1000) break; off+=1000; }
+    const add=[]; let skip=0; rows.forEach(o=>{ const k=kk(o); if(have.has(k)){ skip++; return; } have.add(k); add.push(o); });
+    const CH=500; for(let i=0;i<add.length;i+=CH){ rsvProg(`Menambahkan ${Math.min(i+CH,add.length).toLocaleString('id-ID')} / ${add.length.toLocaleString('id-ID')} baris...`); await sb('record_service',{method:'POST',body:add.slice(i,i+CH),prefer:'return=minimal'}); }
+    RSV_CACHE={}; rsvProg(''); showToast(`${add.length.toLocaleString('id-ID')} baris ditambahkan, ${skip.toLocaleString('id-ID')} dilewati (sudah ada).`); rsvPage=1; renderRsv();
   }catch(e){ console.error(e); rsvProg(''); RSV_CACHE={}; showToast(/record_service/.test(String(e.message))&&/(404|42P01|relation|schema cache)/.test(String(e.message)) ? 'Tabel record_service belum ada. Jalankan record-service.sql di Supabase.' : 'Import gagal: '+String(e.message||e).slice(0,160), true); }
 }
 function spkTab(t){ ['spk','acc','ws','cust','rsv'].forEach(k=>$id(k+'Pane').style.display=k===t?'':'none'); [['tabSpk','spk'],['tabAcc','acc'],['tabRsv','rsv']].forEach(x=>$id(x[0]).classList.toggle('on',t===x[1])); if(t==='rsv') renderRsv(); if(t==='acc') renderAcc(); if(t==='ws') renderWs(); if(t==='cust') renderCust(); }
