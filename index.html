@@ -4536,7 +4536,7 @@ function spkRp(n){ return n? 'Rp '+Number(n).toLocaleString('id-ID') : '-'; }
 function spkFillFromNopol(){
   const v=(DB.vehicles||[]).find(x=>String(x.nopol||'').toUpperCase()===$id('spk_nopol').value.trim().toUpperCase());
   $id('spk_model').value = v? (v.model||'') : ''; $id('spk_brand').value = v? (v.brand||'') : ''; $id('spk_vtype').value = v? (v.type||'') : '';
-  if(v){ $id('spk_pt').value = v.pt||''; $id('spk_pic').value = v.user||''; $id('spk_phone').value = v.phone||''; if(v.currentkm) $id('spk_km').value = kmFmt(v.currentkm); }
+  if(v){ { const pt=String(v.pt||'').trim(), ar=String(v.area||'').trim(); $id('spk_pt').value = (pt && ar && !pt.toLowerCase().includes(ar.toLowerCase())) ? pt+' '+ar : pt; } $id('spk_pic').value = v.user||''; $id('spk_phone').value = v.phone||''; if(v.currentkm) $id('spk_km').value = kmFmt(v.currentkm); }
 }
 function openSpkForm(id){
   const list=spkLoad(), x = id ? list.find(a=>a.id===id) : null;
