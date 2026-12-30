@@ -1769,7 +1769,7 @@ function dataImgGroups(onlyKey){
   return byPt;
 }
 function drawDataImage(pt, arr){
-  const S = 2, W = 1220, rowH = 46, headH = 96, colHead = 44, footH = 56;
+  const S = 2, W = 1450, rowH = 46, headH = 96, colHead = 44, footH = 56;
   const H = headH + colHead + rowH*arr.length + footH;
   const c = document.createElement('canvas'); c.width=W*S; c.height=H*S;
   const x = c.getContext('2d'); x.scale(S,S);
@@ -1786,6 +1786,7 @@ function drawDataImage(pt, arr){
     {t:'Nopol',w:130,f:v=>v.nopol||'-',b:true},
     {t:'Kendaraan',w:250,f:v=>vLabel(v)},
     {t:'Daerah',w:130,f:v=>v.area||'-',b:true},
+    {t:'User / Telp',w:210,f:v=>v.user||'-',sub:v=>v.phone||''},
     {t:'Terakhir Service',w:160,f:v=>`${fmtDate(v.lastdate)}`, sub:v=>`${(v.lastkm||0).toLocaleString('id-ID')} KM`},
     {t:'KM Aktual',w:130,f:v=>v.currentkm ? `${Number(v.currentkm).toLocaleString('id-ID')} KM` : '-', b:true,
       sub:v=>{ if(!v.currentkm || !v.nextkm) return ''; const d = Number(v.nextkm)-Number(v.currentkm); return d>=0 ? `sisa ${d.toLocaleString('id-ID')} KM` : `lewat ${Math.abs(d).toLocaleString('id-ID')} KM`; }},
@@ -1872,7 +1873,7 @@ function downloadDataExcel(idx){
   const rows = it.list.map((v,i)=>{
     const sisa = (v.currentkm && v.nextkm) ? Number(v.nextkm)-Number(v.currentkm) : '';
     return {
-      'No': i+1, 'Nopol': v.nopol||'', 'Kendaraan': vLabel(v),
+      'No': i+1, 'Nopol': v.nopol||'', 'Kendaraan': vLabel(v), 'Daerah': v.area||'', 'User': v.user||'', 'No. Telp': v.phone||'',
       'Terakhir Service': fmtDate(v.lastdate), 'KM Terakhir Service': num(v.lastkm),
       'KM Aktual': num(v.currentkm), 'Sisa / Lewat KM': sisa,
       'Estimasi Berikutnya': fmtDate(v.nextdate), 'KM Berikutnya': num(v.nextkm),
@@ -1880,7 +1881,7 @@ function downloadDataExcel(idx){
     };
   });
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:5},{wch:14},{wch:34},{wch:16},{wch:18},{wch:12},{wch:16},{wch:20},{wch:14},{wch:12}];
+  ws['!cols'] = [{wch:5},{wch:14},{wch:34},{wch:14},{wch:22},{wch:16},{wch:16},{wch:18},{wch:12},{wch:16},{wch:20},{wch:14},{wch:12}];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data Unit');
   XLSX.writeFile(wb, it.name.replace(/\.png$/i,'.xlsx'));
   showToast(`Excel ${rows.length} unit diunduh.`);
